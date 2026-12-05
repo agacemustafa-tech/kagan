@@ -2512,11 +2512,13 @@ function loop(ts){
 const tgt={x:0,y:0};let drag=null;
 const wrap=$('wrap');
 function clampT(){const m=36*S;tgt.x=Math.max(m,Math.min(W-m,tgt.x));tgt.y=Math.max(H*.25,Math.min(H-58*S,tgt.y));}
-wrap.addEventListener('pointerdown',e=>{if(!running||paused)return;drag={x:e.clientX,y:e.clientY};});
+wrap.addEventListener('pointerdown',e=>{if(!running||paused)return;drag={x:e.clientX,y:e.clientY};
+  // keep the finger's moves on the battlefield even when it slides over the bomb button
+  try{wrap.setPointerCapture(e.pointerId)}catch(_){}});
 wrap.addEventListener('pointermove',e=>{if(!running||paused)return;
   if(e.pointerType==='mouse'&&!e.buttons){const r=cv.getBoundingClientRect();tgt.x=e.clientX-r.left;tgt.y=e.clientY-r.top;clampT();return;}
   if(!drag)return;tgt.x+=(e.clientX-drag.x)*1.3;tgt.y+=(e.clientY-drag.y)*1.3;drag={x:e.clientX,y:e.clientY};clampT();});
-['pointerup','pointercancel','pointerleave'].forEach(n=>wrap.addEventListener(n,()=>{drag=null}));
+['pointerup','pointercancel','pointerleave'].forEach(n=>wrap.addEventListener(n,e=>{if(n==='pointerleave'&&e.pointerType!=='mouse')return;drag=null}));
 const keys={};window.addEventListener('keydown',e=>{keys[e.key]=1;
   if(running&&(e.key===' '||e.key==='b'||e.key==='B')){e.preventDefault();useBomb();}
   if(running&&(e.key==='Escape'||e.key==='p'||e.key==='P')){paused?resumeGame():pauseGame();}
