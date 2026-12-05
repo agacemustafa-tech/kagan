@@ -2413,7 +2413,7 @@ function bossAI(e,dt,fm){
   else if(e.bt===1){e.pat=(e.pat+1)%4;
     if(e.pat===0){[[-58,-20],[58,-20],[-58,24],[58,24]].forEach(p=>aimed({x:e.x+p[0]*sc,y:e.y+p[1]*sc},280));e.fire=1.0;}
     else if(e.pat===1){e.hold=1.9;const y0=e.y+30*sc;lasers.push({x:e.x,y0,w:26*S,warn:.9,fire:.8});
-      if(e.rage){lasers.push({x:Math.max(30,e.x-W*.3),y0,w:20*S,warn:1.1,fire:.6});lasers.push({x:Math.min(W-30,e.x+W*.3),y0,w:20*S,warn:1.1,fire:.6});}
+      if(e.rage){const ys=e.y+44*sc;lasers.push({x:e.x-58*sc,y0:ys,w:20*S,warn:1.1,fire:.6});lasers.push({x:e.x+58*sc,y0:ys,w:20*S,warn:1.1,fire:.6});} // side beams come from the outer gun pods, never outside the hull
       SND.warn();e.fire=2.4;}
     else if(e.pat===2){for(let q=0;q<16;q++)setTimeout(()=>{if(running&&enemies.includes(e)){const a=q*.5+Math.PI/2;eb.push({x:e.x,y:e.y+30*sc,vx:Math.cos(a)*200,vy:Math.sin(a)*200,r:6});eb.push({x:e.x,y:e.y+30*sc,vx:Math.cos(a+Math.PI)*200,vy:Math.abs(Math.sin(a+Math.PI))*200,r:6});}},q*70);e.fire=1.8;}
     else{ringShot(e.x,e.y,14+Math.round(DL),180,t);e.fire=1.4;}}
