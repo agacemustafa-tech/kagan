@@ -207,7 +207,7 @@ canvas{display:block}
   <div class="overlay" id="over" hidden>
     <h1 style="font-size:clamp(2.4rem,11vw,3.6rem)" data-i18n-html="over">GÖREV<br>BİTTİ</h1>
     <p id="reached" class="small"></p>
-    <p class="big" id="final">0</p>
+    <p class="small" data-i18n="score_lbl" style="margin-bottom:-6px;letter-spacing:.2em">PUAN</p>     <p class="big" id="final">0</p>
     <p id="bestOver"></p>
     <div class="runStats" id="runStats"></div>
     <p id="earned" style="color:var(--gold);font-weight:800"></p>
@@ -374,7 +374,8 @@ const I18N_SRC={
  store:['MAĞAZA','STORE','商店','TIENDA','BOUTIQUE','SHOP','МАГАЗИН'],
  settings:['AYARLAR','SETTINGS','设置','AJUSTES','RÉGLAGES','EINSTELLUNGEN','НАСТРОЙКИ'],
  guide:['REHBER','GUIDE','指南','GUÍA','GUIDE','ANLEITUNG','ПОМОЩЬ'],
- best:['En iyi skor: {n}','Best score: {n}','最高分：{n}','Mejor puntuación: {n}','Meilleur score : {n}','Bestwert: {n}','Рекорд: {n}'],
+ score_lbl:['PUAN','SCORE','得分','PUNTOS','SCORE','PUNKTE','ОЧКИ'],
+  best:['En iyi skor: {n}','Best score: {n}','最高分：{n}','Mejor puntuación: {n}','Meilleur score : {n}','Bestwert: {n}','Рекорд: {n}'],
  over:['GÖREV<br>BİTTİ','MISSION<br>OVER','任务<br>结束','MISIÓN<br>TERMINADA','MISSION<br>TERMINÉE','MISSION<br>BEENDET','БОЙ<br>ОКОНЧЕН'],
  again:['TEKRAR UÇ','FLY AGAIN','再飞一次','VOLAR DE NUEVO','REVOLER','NOCHMAL FLIEGEN','ЕЩЁ РАЗ'],
  menu:['MENÜ','MENU','菜单','MENÚ','MENU','MENÜ','МЕНЮ'],
@@ -567,7 +568,7 @@ const I18N_SRC={
  reset:['SIFIRLA','RESET','重置','REINICIAR','EFFACER','LÖSCHEN','СБРОС'],
  sure:['EMİN MİSİN?','ARE YOU SURE?','确定吗？','¿SEGURO?','SÛR ?','SICHER?','ТОЧНО?'],
  resetdone:['SIFIRLANDI','DONE','已重置','HECHO','FAIT','ERLEDIGT','ГОТОВО'],
- version:['Sürüm 4.2','Version 4.2','版本 4.2','Versión 4.2','Version 4.2','Version 4.2','Версия 4.2'],
+ version:['Sürüm 4.3','Version 4.3','版本 4.3','Versión 4.3','Version 4.3','Version 4.3','Версия 4.3'],
  rate_t:['Oyunu puanla','Rate the game','为游戏评分','Valora el juego','Noter le jeu','Spiel bewerten','Оценить игру'],
  rate_d:['Beğendiysen Google Play\'de puan ver, bize çok yardımı olur','If you enjoy it, rate us on Google Play — it really helps','喜欢的话请在 Google Play 上评分，这对我们帮助很大','Si te gusta, valóranos en Google Play, nos ayuda mucho','Si le jeu vous plaît, notez-le sur Google Play, ça nous aide beaucoup','Wenn es dir gefällt, bewerte uns bei Google Play – das hilft sehr','Если нравится, поставь оценку в Google Play — это очень помогает'],
  rate_b:['PUANLA','RATE','评分','VALORAR','NOTER','BEWERTEN','ОЦЕНИТЬ'],
@@ -1184,7 +1185,7 @@ const SND={c:null,m:null,nb:null,eng:null,muted:false,
     const g=this.c.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(this.sfxG);s.start();this.eng=g;},
   bus:null,out(){return this.bus==='mus'?this.musG:this.sfxG;},
   apply(){if(!this.c)return;this.sfxG.gain.value=SET.sfx?1:0;this.musG.gain.value=SET.mus?1:0;},
-  resume(){if(this.c&&this.c.state==='suspended')this.c.resume();},
+  resume(){if(this.c&&this.c.state!=='running')this.c.resume();},
   engine(on){if(this.eng)this.eng.gain.setTargetAtTime(on?.09:0,this.c.currentTime,.3);},
   now(){return this.c?this.c.currentTime:0},
   tone(fr,dur,type,vol,to,when){if(!this.c)return;const t0=when||this.c.currentTime,o=this.c.createOscillator(),g=this.c.createGain();
@@ -1233,6 +1234,10 @@ const MUS={on:false,step:0,next:0,timer:null,
 };
 const ICON_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>';
 const ICON_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6"/></svg>';
+// iPhone: Web Audio only unlocks inside touchend/click, and is muted by the silent switch unless the session is 'playback'
+try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
+function sndUnlock(){SND.init();const c=SND.c;if(!c||c.state==='running')return;c.resume();try{const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0);}catch(e){}}
+['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,sndUnlock,{capture:true,passive:true}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused)pauseGame();if(!SND.c)return;document.hidden?SND.c.suspend():SND.c.resume();});
 
 // ================= THEMES / LEVELS =================
@@ -2524,7 +2529,7 @@ const pauseEl=$('pauseEl'),shopEl=$('shopEl'),misEl=$('misEl'),setEl=$('setEl'),
 const storeEl=$('storeEl'),contEl=$('contEl'),langEl=$('langEl'),loginEl=$('loginEl'),exitEl=$('exitEl');
 const ALL=[startEl,overEl,hangarEl,pauseEl,shopEl,misEl,setEl,helpEl,storeEl,contEl,langEl,loginEl,exitEl];
 let backTo=null;
-function showOnly(el){ALL.forEach(x=>x.hidden=x!==el);if(el)el.scrollTop=0;}
+function showOnly(el){ALL.forEach(x=>x.hidden=x!==el);if(el&&!running)$('buffs').innerHTML='';if(el)el.scrollTop=0;}
 function openPanel(el){backTo=ALL.find(x=>!x.hidden)||startEl;showOnly(el);SND.init();SND.resume();SND.click();}
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>{SND.click();
   if(!helpEl.hidden&&pendingStart){pendingStart=false;store.set('kaanHelped',1);showOnly(null);begin();return;}
