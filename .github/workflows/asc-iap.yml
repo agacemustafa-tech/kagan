@@ -1,0 +1,61 @@
+# Creates the gem packs as in-app purchases in App Store Connect (safe to re-run).
+# Log + review screenshot are pushed to the "asc-log" branch.
+name: App Store in-app purchases
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - tools/asc_iap.py
+      - tools/iap_shot.mjs
+      - .github/workflows/asc-iap.yml
+
+permissions:
+  contents: write
+
+jobs:
+  iap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Review screenshot
+        shell: bash
+        run: |
+          set -o pipefail
+          OUT="$RUNNER_TEMP/out"; mkdir -p "$OUT"
+          { npm install --no-save playwright@1 && npx playwright install --with-deps chromium && node tools/iap_shot.mjs "$OUT/iap-review.png"; } 2>&1 | tail -5 | tee "$OUT/shot.log"
+
+      - name: Create in-app purchases
+        id: iap
+        shell: bash
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -o pipefail
+          OUT="$RUNNER_TEMP/out"
+          pip install -q pyjwt cryptography
+          python -u tools/asc_iap.py "$OUT/iap-review.png" 2>&1 | tee "$OUT/asc.log"
+
+      - name: Publish log to asc-log branch
+        if: always()
+        shell: bash
+        run: |
+          OUT="$RUNNER_TEMP/out"; mkdir -p "$OUT"
+          echo "status=${{ steps.iap.outcome }} run=${{ github.run_number }} commit=${{ github.sha }}" > "$OUT/status.txt"
+          cd "$OUT"
+          git init -q && git checkout -q -b asc-log
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add -A && git commit -q -m "ASC IAP ${{ github.run_number }}: ${{ steps.iap.outcome }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" asc-log
