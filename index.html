@@ -540,7 +540,11 @@ const I18N_SRC={
  gemwhatd:['Elmasla uçakları beklemeden açarsın, düştüğünde kaldığın yerden devam edersin, altın alırsın.','Use gems to unlock aircraft right away, continue after being shot down, and buy gold.','用钻石可立即解锁战机、被击落后继续游戏，还能兑换金币。','Con gemas desbloqueas aviones al instante, continúas tras ser derribado y compras oro.','Les gemmes débloquent les avions tout de suite, permettent de continuer après une chute et d\'acheter de l\'or.','Mit Edelsteinen schaltest du Flugzeuge sofort frei, machst nach einem Abschuss weiter und kaufst Gold.','Кристаллы сразу открывают самолёты, позволяют продолжить после сбития и покупать золото.'],
  gem2gold:['ELMASI ALTINA ÇEVİR','TRADE GEMS FOR GOLD','钻石兑换金币','CAMBIA GEMAS POR ORO','GEMMES CONTRE OR','EDELSTEINE IN GOLD','ОБМЕН НА ЗОЛОТО'],
  storenote:['Bu deneme sürümünde gerçek ödeme yok. Elmas paketleri, oyun Google Play ve App Store\'a yüklendiğinde mağaza ödemesiyle çalışacak. Fiyatlar örnektir.','This test version has no real payments. Gem packs will use store billing once the game is on Google Play and the App Store. Prices are examples.','此测试版不含真实支付。游戏上架 Google Play 和 App Store 后，钻石礼包将通过商店付款。价格仅为示例。','Esta versión de prueba no tiene pagos reales. Los paquetes de gemas usarán el pago de la tienda cuando el juego esté en Google Play y App Store. Los precios son de ejemplo.','Cette version de test n\'a pas de vrais paiements. Les packs de gemmes utiliseront le paiement de la boutique une fois le jeu sur Google Play et l\'App Store. Les prix sont indicatifs.','Diese Testversion hat keine echten Zahlungen. Edelstein-Pakete laufen über die Store-Zahlung, sobald das Spiel bei Google Play und im App Store ist. Preise sind Beispiele.','В тестовой версии нет реальных платежей. Наборы кристаллов заработают через оплату магазина, когда игра выйдет в Google Play и App Store. Цены примерные.'],
- exprice:['Örnek fiyat','Example price','示例价格','Precio de ejemplo','Prix indicatif','Beispielpreis','Примерная цена'],
+ t_bought:['SATIN ALINDI','PURCHASED','购买成功','COMPRADO','ACHAT RÉUSSI','GEKAUFT','ПОКУПКА'],
+  t_buyfail:['ÖDEME YAPILAMADI','PAYMENT FAILED','支付失败','PAGO FALLIDO','PAIEMENT ÉCHOUÉ','ZAHLUNG FEHLGESCHLAGEN','ОПЛАТА НЕ ПРОШЛА'],
+  iap_wait:['Mağazaya bağlanılıyor…','Connecting to the store…','正在连接商店…','Conectando con la tienda…','Connexion à la boutique…','Verbinde mit dem Store…','Подключение к магазину…'],
+  iap_na:['Mağaza şu an kullanılamıyor. Biraz sonra tekrar dene.','The store is not available right now. Try again later.','商店暂不可用，请稍后再试。','La tienda no está disponible ahora. Inténtalo más tarde.','La boutique est indisponible. Réessayez plus tard.','Der Store ist gerade nicht verfügbar. Versuche es später.','Магазин сейчас недоступен. Попробуйте позже.'],
+  exprice:['Örnek fiyat','Example price','示例价格','Precio de ejemplo','Prix indicatif','Beispielpreis','Примерная цена'],
  forgems:['{n} elmas karşılığında','for {n} gems','需 {n} 钻石','por {n} gemas','pour {n} gemmes','für {n} Edelsteine','за {n} кристаллов'],
  tag_bonus:['+%12 BONUS','+12% BONUS','+12% 赠送','+12% EXTRA','+12 % BONUS','+12 % BONUS','+12% БОНУС'],
  tag_pop:['EN POPÜLER','MOST POPULAR','最受欢迎','MÁS POPULAR','POPULAIRE','BELIEBT','ПОПУЛЯРНОЕ'],
@@ -568,7 +572,7 @@ const I18N_SRC={
  reset:['SIFIRLA','RESET','重置','REINICIAR','EFFACER','LÖSCHEN','СБРОС'],
  sure:['EMİN MİSİN?','ARE YOU SURE?','确定吗？','¿SEGURO?','SÛR ?','SICHER?','ТОЧНО?'],
  resetdone:['SIFIRLANDI','DONE','已重置','HECHO','FAIT','ERLEDIGT','ГОТОВО'],
- version:['Sürüm 4.3','Version 4.3','版本 4.3','Versión 4.3','Version 4.3','Version 4.3','Версия 4.3'],
+ version:['Sürüm 4.4','Version 4.4','版本 4.4','Versión 4.4','Version 4.4','Version 4.4','Версия 4.4'],
  rate_t:['Oyunu puanla','Rate the game','为游戏评分','Valora el juego','Noter le jeu','Spiel bewerten','Оценить игру'],
  rate_d:['Beğendiysen Google Play\'de puan ver, bize çok yardımı olur','If you enjoy it, rate us on Google Play — it really helps','喜欢的话请在 Google Play 上评分，这对我们帮助很大','Si te gusta, valóranos en Google Play, nos ayuda mucho','Si le jeu vous plaît, notez-le sur Google Play, ça nous aide beaucoup','Wenn es dir gefällt, bewerte uns bei Google Play – das hilft sehr','Если нравится, поставь оценку в Google Play — это очень помогает'],
  rate_b:['PUANLA','RATE','评分','VALORAR','NOTER','BEWERTEN','ОЦЕНИТЬ'],
@@ -2597,15 +2601,50 @@ if(APP){$('rateCard').hidden=false;
   $('rateBtn').addEventListener('click',()=>{SND.click();
     window.location.href='https://play.google.com/store/apps/details?id=com.agacemustafa.kagan';});}
 
+// ---- Gerçek elmas satışı (App Store / Google Play), capacitor-plugin-cdv-purchase ----
+// Ürün kimlikleri iki mağazada da aynı; sıra GEM_PACKS ile aynı.
+const IAP_IDS=['gems_80','gems_450','gems_1000','gems_2200'];
+const IAP={ready:false,busy:false,prices:[],st:null,plat:null,C:null};
+function iapGrant(t){
+  const done=store.get('kaanIapTx',[]),id=String(t.transactionId||'');
+  if(id&&done.includes(id))return;
+  let n=0;(t.products||[]).forEach(p=>{const i=IAP_IDS.indexOf(p.id);if(i>=0)n+=GEM_PACKS[i].n;});
+  if(!n)return;
+  gems+=n;saveAll();if(id){done.push(id);store.set('kaanIapTx',done.slice(-300));}
+  SND.init();SND.coin();buzz(60);toast(L('t_bought'),L('ngems',{n:'+'+fmt(n)}));paintCoins();if(!storeEl.hidden)paintStore();}
+function iapPrices(){const st=IAP.st;IAP.prices=IAP_IDS.map(id=>{const p=st.get(id,IAP.plat);if(!p)return '';
+    if(p.pricing&&p.pricing.price)return p.pricing.price;
+    const o=p.offers&&p.offers[0],ph=o&&o.pricingPhases&&o.pricingPhases[0];return ph?ph.price:'';});
+  IAP.ready=IAP.prices.some(x=>x);if(!storeEl.hidden)paintStore();}
+function iapInit(){
+  const C=window.CdvPurchase;if(!C||!C.store)return;
+  const st=C.store,plat=window.Capacitor.getPlatform()==='ios'?C.Platform.APPLE_APPSTORE:C.Platform.GOOGLE_PLAY;
+  IAP.C=C;IAP.st=st;IAP.plat=plat;
+  st.register(IAP_IDS.map(id=>({id,type:C.ProductType.CONSUMABLE,platform:plat})));
+  // elmaslar ödeme onaylanınca verilir, sonra işlem kapatılır (tüketilir); aynı işlem iki kez sayılmaz
+  st.when().productUpdated(iapPrices).approved(t=>{iapGrant(t);t.finish();});
+  st.error(()=>{IAP.busy=false;if(!storeEl.hidden)paintStore();});
+  st.initialize([plat]).then(iapPrices).catch(()=>{});}
+function iapBuy(i){
+  if(!IAP.st||IAP.busy)return;const p=IAP.st.get(IAP_IDS[i],IAP.plat),o=p&&p.getOffer&&p.getOffer();
+  if(!o){toast(L('t_buyfail'),L('iap_na'));return;}
+  IAP.busy=true;paintStore();
+  Promise.resolve(o.order()).then(err=>{IAP.busy=false;paintStore();
+    if(err&&err.code!==IAP.C.ErrorCode.PAYMENT_CANCELLED)toast(L('t_buyfail'),err.message||L('iap_na'));})
+   .catch(()=>{IAP.busy=false;paintStore();});}
+if(APP){const sc=document.createElement('script');sc.src='iap.js';sc.onload=()=>{try{iapInit();}catch(e){}};document.head.appendChild(sc);}
+
 // ---- Mağaza (elmas) ----
 function openStore(msg){paintStore();openPanel(storeEl);if(msg)toast(L('gemsneeded'),msg);}
 function paintStore(){
   const pr=PRICES[LANG]||PRICES.en;
-  if(APP){$('gemPacks').innerHTML='<div class="card"><div class="ic" style="background:rgba(79,216,255,.15)"><i class="gemI" style="width:24px;height:24px"></i></div><div class="tx"><b>'+L('soon')+'</b></div></div>';storeEl.querySelector('.note').hidden=true;}
+  if(APP){storeEl.querySelector('.note').hidden=true;
+    $('gemPacks').innerHTML=GEM_PACKS.map((k,i)=>{const p=IAP.prices[i];return '<div class="card"><div class="ic" style="background:rgba(79,216,255,.15)"><i class="gemI" style="width:24px;height:24px"></i></div><div class="tx"><b>'+L('ngems',{n:fmt(k.n)})+(k.tag?'<span class="tag2">'+L(k.tag)+'</span>':'')+'</b>'+(IAP.ready?'':'<small>'+L('iap_wait')+'</small>')+'</div><button class="sbtn gemb" data-pack="'+i+'"'+(!p||IAP.busy?' disabled':'')+'>'+(p||'…')+'</button></div>';}).join('');}
   else $('gemPacks').innerHTML=GEM_PACKS.map((k,i)=>'<div class="card"><div class="ic" style="background:rgba(79,216,255,.15)"><i class="gemI" style="width:24px;height:24px"></i></div><div class="tx"><b>'+L('ngems',{n:fmt(k.n)})+(k.tag?'<span class="tag2">'+L(k.tag)+'</span>':'')+'</b><small>'+L('exprice')+'</small></div><button class="sbtn gemb" data-pack="'+i+'">'+pr[i]+'</button></div>').join('');
   $('goldPacks').innerHTML=GOLD_PACKS.map((k,i)=>'<div class="card"><div class="ic">'+svgI('coin')+'</div><div class="tx"><b>'+L('ngold',{n:fmt(k.c)})+'</b><small>'+L('forgems',{n:k.g})+'</small></div><button class="sbtn gemb" data-gold="'+i+'"'+(gems<k.g?' disabled':'')+'><i class="gemI" style="width:12px;height:12px;display:inline-block;vertical-align:-1px"></i> '+k.g+'</button></div>').join('');
   paintCoins();}
-$('gemPacks').addEventListener('click',e=>{const b=e.target.closest('[data-pack]');if(!b)return;SND.click();
+$('gemPacks').addEventListener('click',e=>{const b=e.target.closest('[data-pack]');if(!b||b.disabled)return;SND.click();
+  if(APP){iapBuy(+b.dataset.pack);return;}
   toast(L('trial'),L('triald'));});
 $('goldPacks').addEventListener('click',e=>{const b=e.target.closest('[data-gold]');if(!b||b.disabled)return;
   const k=GOLD_PACKS[+b.dataset.gold];if(gems<k.g)return;gems-=k.g;coins+=k.c;SND.coin();saveAll();paintStore();});

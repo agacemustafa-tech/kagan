@@ -49,8 +49,11 @@ jobs:
             mkdir -p www
             cp index.html manifest.webmanifest icon-180.png icon-192.png icon-512.png www/
             npm init -y >/dev/null
-            npm install @capacitor/core@latest @capacitor/android@latest @capacitor/app@latest @capacitor/status-bar@latest @capacitor/splash-screen@latest
-            npm install -D @capacitor/cli@latest @capacitor/assets@3
+            npm install @capacitor/core@latest @capacitor/android@latest @capacitor/app@latest @capacitor/status-bar@latest @capacitor/splash-screen@latest capacitor-plugin-cdv-purchase@latest --legacy-peer-deps
+            npm install -D @capacitor/cli@latest @capacitor/assets@3 esbuild --legacy-peer-deps
+            # in-app purchases: bundle the plugin's JS for the game (only the store apps load iap.js)
+            npx esbuild tools/iap-entry.mjs --bundle --format=iife --outfile=www/iap.js
+            ls -la www/iap.js
             npm ls --depth=0
             npx cap add android
             mkdir -p assets && cp app-assets/*.png assets/
@@ -61,6 +64,8 @@ jobs:
             ls android/app/src/main/res/mipmap-anydpi-v26/ && cat android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
             # portrait only
             sed -i 's|<activity|<activity android:screenOrientation="portrait"|' android/app/src/main/AndroidManifest.xml
+            # in-app purchases (Google Play Billing)
+            sed -i 's|<application|<uses-permission android:name="com.android.vending.BILLING" />\n    <application|' android/app/src/main/AndroidManifest.xml
             # portrait is not a hard requirement, so Play doesn't filter out landscape-only devices
             sed -i 's|<application|<uses-feature android:name="android.hardware.screen.portrait" android:required="false" />\n    <application|' android/app/src/main/AndroidManifest.xml
             # version

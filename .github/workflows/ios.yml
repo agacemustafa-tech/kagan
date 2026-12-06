@@ -12,6 +12,7 @@ on:
       - index.html
       - capacitor.config.json
       - app-assets/**
+      - tools/iap-entry.mjs
       - .github/workflows/ios.yml
       - ios-trigger.txt
 
@@ -68,8 +69,11 @@ jobs:
             mkdir -p www
             cp index.html manifest.webmanifest icon-180.png icon-192.png icon-512.png www/
             npm init -y >/dev/null
-            npm install @capacitor/core@latest @capacitor/ios@latest @capacitor/app@latest @capacitor/status-bar@latest @capacitor/splash-screen@latest
-            npm install -D @capacitor/cli@latest @capacitor/assets@3
+            npm install @capacitor/core@latest @capacitor/ios@latest @capacitor/app@latest @capacitor/status-bar@latest @capacitor/splash-screen@latest capacitor-plugin-cdv-purchase@latest --legacy-peer-deps
+            npm install -D @capacitor/cli@latest @capacitor/assets@3 esbuild --legacy-peer-deps
+            # in-app purchases: bundle the plugin's JS for the game (only the store apps load iap.js)
+            npx esbuild tools/iap-entry.mjs --bundle --format=iife --outfile=www/iap.js
+            ls -la www/iap.js
             npm ls --depth=0
             npx cap add ios
             mkdir -p assets && cp app-assets/icon-only.png app-assets/splash.png app-assets/splash-dark.png assets/
