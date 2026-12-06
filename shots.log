@@ -1,0 +1,31 @@
+npm error code ERESOLVE
+npm error ERESOLVE could not resolve
+npm error
+npm error While resolving: capacitor-plugin-cdv-purchase@13.20.0
+npm error Found: @capacitor/core@9.1.0
+npm error node_modules/@capacitor/core
+npm error   peer @capacitor/core@"^9.1.0" from @capacitor/android@9.1.0
+npm error   node_modules/@capacitor/android
+npm error     @capacitor/android@"^9.1.0" from the root project
+npm error   peer @capacitor/core@">=9.0.0" from @capacitor/app@9.0.2
+npm error   node_modules/@capacitor/app
+npm error     @capacitor/app@"^9.0.2" from the root project
+npm error   3 more (@capacitor/splash-screen, @capacitor/status-bar, the root project)
+npm error
+npm error Could not resolve dependency:
+npm error peer @capacitor/core@"^6.0.0 || ^7.0.0 || ^8.0.0" from capacitor-plugin-cdv-purchase@13.20.0
+npm error node_modules/capacitor-plugin-cdv-purchase
+npm error   capacitor-plugin-cdv-purchase@"^13.20.0" from the root project
+npm error
+npm error Conflicting peer dependency: @capacitor/core@8.6.3
+npm error node_modules/@capacitor/core
+npm error   peer @capacitor/core@"^6.0.0 || ^7.0.0 || ^8.0.0" from capacitor-plugin-cdv-purchase@13.20.0
+npm error   node_modules/capacitor-plugin-cdv-purchase
+npm error     capacitor-plugin-cdv-purchase@"^13.20.0" from the root project
+npm error
+npm error Fix the upstream dependency conflict, or retry this command with --force or --legacy-peer-deps to accept an incorrect (and potentially broken) dependency resolution.
+npm error
+npm error
+npm error For a full report see:
+npm error /home/runner/.npm/_logs/2026-12-06T09_05_46_181Z-eresolve-report.txt
+npm error A complete log of this run can be found in: /home/runner/.npm/_logs/2026-12-06T09_05_46_181Z-debug-0.log
