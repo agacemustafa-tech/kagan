@@ -1,4 +1,4 @@
-# Creates the gem packs as in-app purchases in App Store Connect (safe to re-run).
+# Creates the gem packs as in-app purchases in App Store Connect (safe to re-run: it only adds what is missing).
 # Log + review screenshot are pushed to the "asc-log" branch.
 name: App Store in-app purchases
 
