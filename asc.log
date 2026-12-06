@@ -1,0 +1,25 @@
+app: KAGAN: Jet Savaşı (com.agacemustafa.kagan) primary locale tr
+== gems_80: 80 gems, USD 0.99
+  exists: 6843607282 state=READY_TO_SUBMIT
+  price schedule exists
+  availability exists
+  review screenshot exists
+  state now: READY_TO_SUBMIT
+== gems_450: 450 gems, USD 4.99
+  exists: 6843607286 state=READY_TO_SUBMIT
+  price schedule exists
+  availability exists
+  review screenshot exists
+  state now: READY_TO_SUBMIT
+== gems_1000: 1000 gems, USD 9.99
+  exists: 6843607211 state=READY_TO_SUBMIT
+  price schedule exists
+  availability exists
+  review screenshot exists
+  state now: READY_TO_SUBMIT
+== gems_2200: 2200 gems, USD 19.99
+  exists: 6843607215 state=READY_TO_SUBMIT
+  price schedule exists
+  availability exists
+  review screenshot exists
+  state now: READY_TO_SUBMIT
