@@ -1,0 +1,60 @@
+# Fills the App Store listing (texts in 7 languages, screenshots, category, age rating, version/build,
+# review contact, price, availability). Never submits for review. Safe to re-run.
+# Log + screenshots are pushed to the "asc-listing-log" branch.
+name: App Store listing
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - tools/asc_listing.py
+      - tools/ios_shots.mjs
+      - .github/workflows/asc-listing.yml
+
+permissions:
+  contents: write
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Screenshots
+        shell: bash
+        run: |
+          set -o pipefail
+          OUT="$RUNNER_TEMP/out"; mkdir -p "$OUT"
+          { npm install --no-save playwright@1 && npx playwright install --with-deps chromium && node tools/ios_shots.mjs "$OUT/shots"; } 2>&1 | tail -12 | tee "$OUT/shots.log"
+
+      - name: Fill listing
+        id: asc
+        shell: bash
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -o pipefail
+          OUT="$RUNNER_TEMP/out"
+          pip install -q pyjwt cryptography
+          python -u tools/asc_listing.py "$OUT/shots" 2>&1 | tee "$OUT/asc.log"
+
+      - name: Publish log
+        if: always()
+        shell: bash
+        run: |
+          OUT="$RUNNER_TEMP/out"; mkdir -p "$OUT"
+          echo "status=${{ steps.asc.outcome }} run=${{ github.run_number }} commit=${{ github.sha }}" > "$OUT/status.txt"
+          cd "$OUT"
+          git init -q && git checkout -q -b asc-listing-log
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add -A && git commit -q -m "ASC listing ${{ github.run_number }}: ${{ steps.asc.outcome }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" asc-listing-log
