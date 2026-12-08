@@ -245,9 +245,8 @@ def app_info():
     S['info'] = info['id']
     api('PATCH', f'/v1/appInfos/{info["id"]}', {'data': {'type': 'appInfos', 'id': info['id'], 'relationships': {
         'primaryCategory': {'data': {'type': 'appCategories', 'id': 'GAMES'}},
-        'primarySubcategoryOne': {'data': {'type': 'appCategories', 'id': 'GAMES_ACTION'}},
-        'primarySubcategoryTwo': {'data': {'type': 'appCategories', 'id': 'GAMES_ARCADE'}}}}})
-    print('  category: Games / Action + Arcade')
+        'primarySubcategoryOne': {'data': {'type': 'appCategories', 'id': 'GAMES_ACTION'}}}}})
+    print('  category: Games / Action')
 
 
 def info_locs():
@@ -275,11 +274,16 @@ def age_rating():
     for k, v in r['attributes'].items():
         if k in ('kidsAgeBand', 'ageRatingOverride', 'ageRatingOverrideV2', 'koreaAgeRatingOverride', 'developerAgeRatingInfoUrl'):
             continue
+        if k == 'gracRatingClassificationNumber':
+            continue
         if k == 'violenceCartoonOrFantasy':
             want[k] = 'FREQUENT_OR_INTENSE'
+        elif k == 'gunsOrOtherWeapons':
+            want[k] = 'INFREQUENT_OR_MILD'  # jets fire missiles and drop bombs, cartoon style, no realistic guns
         elif isinstance(v, bool) or k in ('gambling', 'unrestrictedWebAccess', 'seventeenPlus', 'lootBox', 'messagingAndChat',
                                           'userGeneratedContent', 'advertising', 'parentalControls', 'ageAssurance',
-                                          'healthOrWellnessTopics'):
+                                          'healthOrWellnessTopics', 'datingAndRelationships', 'sharedLocation',
+                                          'socialMedia', 'socialMediaAgeRestricted'):
             want[k] = False
         else:
             want[k] = 'NONE'
@@ -383,7 +387,8 @@ def review():
 def price():
     r = api('GET', f'/v1/apps/{APP_ID}/appPriceSchedule', ok404=True)
     if r and r.get('data'):
-        print('  price schedule exists')
+        mp = api('GET', f'/v1/appPriceSchedules/{r["data"]["id"]}/manualPrices?include=appPricePoint&limit=5')
+        print('  price schedule exists, prices:', [x['attributes'].get('customerPrice') for x in mp.get('included', [])])
         return
     pts = pages(f'/v1/apps/{APP_ID}/appPricePoints?filter[territory]=USA&limit=200')
     pp = next(p for p in pts if float(p['attributes'].get('customerPrice') or 0) == 0)
