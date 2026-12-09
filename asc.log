@@ -1,0 +1,69 @@
+
+== app basics
+  app: {'name': 'KAGAN: Jet Savaşı', 'bundleId': 'com.agacemustafa.kagan', 'primaryLocale': 'tr', 'contentRightsDeclaration': 'DOES_NOT_USE_THIRD_PARTY_CONTENT'}
+
+== app info + category
+  appInfo 57a073ca-12cc-494d-9d19-fc2030b32018 {'appStoreState': 'REJECTED', 'state': 'REJECTED'}
+  category: Games / Action
+
+== app info localizations
+  existing app-info locales: {'tr': 'KAGAN: Jet Savaşı', 'de-DE': 'KAGAN: Jet Fighter', 'ru': 'KAGAN: Jet Fighter', 'zh-Hans': 'KAGAN: Jet Fighter', 'es-ES': 'KAGAN: Jet Fighter', 'fr-FR': 'KAGAN: Jet Fighter', 'en-US': 'KAGAN: Jet Fighter'}
+  tr: subtitle + privacy updated
+  en-US: subtitle + privacy updated
+  ru: subtitle + privacy updated
+  de-DE: subtitle + privacy updated
+  fr-FR: subtitle + privacy updated
+  es-ES: subtitle + privacy updated
+  zh-Hans: subtitle + privacy updated
+
+== age rating
+  current: {"advertising": false, "alcoholTobaccoOrDrugUseOrReferences": "NONE", "contests": "NONE", "datingAndRelationships": false, "gambling": false, "gamblingSimulated": "NONE", "gunsOrOtherWeapons": "INFREQUENT_OR_MILD", "healthOrWellnessTopics": false, "kidsAgeBand": null, "lootBox": false, "medicalOrTreatmentInformation": "NONE", "messagingAndChat": false, "parentalControls": false, "profanityOrCrudeHumor": "NONE", "ageAssurance": false, "sexualContentGraphicAndNudity": "NONE", "sexualContentOrNudity": "NONE", "sharedLocation": false, "socialMedia": false, "socialMediaAgeRestricted": false, "horrorOrFearThemes": "NONE", "matureOrSuggestiveThemes": "NONE", "unrestrictedWebAccess": false, "userGeneratedContent": false, "violenceCartoonOrFantasy": "FREQUENT_OR_INTENSE", "violenceRealisticProlongedGraphicOrSadistic": "NONE", "violenceRealistic": "NONE", "ageRatingOverride": "NONE", "ageRatingOverrideV2": "NONE", "koreaAgeRatingOverride": "NONE", "gracRatingClassificationNumber": null, "developerAgeRatingInfoUrl": null}
+  set: {"advertising": false, "alcoholTobaccoOrDrugUseOrReferences": "NONE", "contests": "NONE", "datingAndRelationships": false, "gambling": false, "gamblingSimulated": "NONE", "gunsOrOtherWeapons": "INFREQUENT_OR_MILD", "healthOrWellnessTopics": false, "lootBox": false, "medicalOrTreatmentInformation": "NONE", "messagingAndChat": false, "parentalControls": false, "profanityOrCrudeHumor": "NONE", "ageAssurance": false, "sexualContentGraphicAndNudity": "NONE", "sexualContentOrNudity": "NONE", "sharedLocation": false, "socialMedia": false, "socialMediaAgeRestricted": false, "horrorOrFearThemes": "NONE", "matureOrSuggestiveThemes": "NONE", "unrestrictedWebAccess": false, "userGeneratedContent": false, "violenceCartoonOrFantasy": "FREQUENT_OR_INTENSE", "violenceRealisticProlongedGraphicOrSadistic": "NONE", "violenceRealistic": "NONE"}
+
+== version + build
+  build 111 VALID 4.4
+  build 110 VALID 4.4
+  build 108 VALID 4.4
+  build 107 VALID 4.4
+  build 106 VALID 4.3
+  build 105 VALID 4.3
+  build 104 VALID 4.3
+  build 103 VALID 4.2
+  version de92578b-1248-4bb1-84e5-65a76a3012c4 4.4 REJECTED
+  version 4.4 with build 111, release after approval
+
+== version texts
+  existing version locales: ['tr', 'es-ES', 'fr-FR', 'zh-Hans', 'en-US', 'ru', 'de-DE']
+  tr: texts updated
+  en-US: texts updated
+  ru: texts updated
+  de-DE: texts updated
+  fr-FR: texts updated
+  es-ES: texts updated
+  zh-Hans: texts updated
+
+== screenshots
+  tr: already has 6 screenshots
+  en-US: already has 6 screenshots
+  ru: already has 6 screenshots
+  de-DE: already has 6 screenshots
+  fr-FR: already has 6 screenshots
+  es-ES: already has 6 screenshots
+  zh-Hans: already has 6 screenshots
+
+== review contact
+  review contact updated
+
+== price
+  price schedule exists, prices: ['0.0']
+
+== availability
+  availability exists: {'availableInNewTerritories': True}
+
+== in-app purchases
+   gems_1000 READY_TO_SUBMIT
+   gems_2200 READY_TO_SUBMIT
+   gems_450 READY_TO_SUBMIT
+   gems_80 READY_TO_SUBMIT
+
+DONE
