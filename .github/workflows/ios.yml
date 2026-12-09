@@ -82,7 +82,7 @@ jobs:
 
             PL=ios/App/App/Info.plist
             PB=/usr/libexec/PlistBuddy
-            $PB -c "Set :CFBundleDisplayName KAĞAN" "$PL" || $PB -c "Add :CFBundleDisplayName string KAĞAN" "$PL"
+            $PB -c "Set :CFBundleDisplayName KAGAN" "$PL" || $PB -c "Add :CFBundleDisplayName string KAGAN" "$PL"
             # no custom encryption -> skips the export-compliance question for every build
             $PB -c "Add :ITSAppUsesNonExemptEncryption bool false" "$PL" || true
             # portrait only
