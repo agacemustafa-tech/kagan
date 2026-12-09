@@ -24,9 +24,20 @@ SUPPORT = SITE + 'support.html'
 COPYRIGHT = '2026 Mustafa Önal'
 REVIEW = dict(contactFirstName='Mustafa', contactLastName='Onal', contactPhone='+905423718470',
               contactEmail='agacegames.kagan@gmail.com', demoAccountRequired=False,
-              notes=('No login or account needed; the game works offline. Captain Ece gives a short briefing before the first flight '
-                     '(tap TAKE OFF). Drag the jet with a finger, firing is automatic. Gem packs (consumable in-app purchases) are in '
-                     'the STORE, opened with the gem button on the main menu. Gems unlock jets early and let the player continue a mission.'))
+              notes=(
+                  "1. Screen recording: attached to our reply in App Review (recorded on iPhone 13 Pro Max, latest iOS). It shows launch, "
+                  "Captain Ece's briefing, gameplay, a boss fight, the hangar and a sandbox purchase of a gem pack.\n"
+                  "2. Purpose and audience: KAGAN is an offline vertical arcade shooter for casual players aged 9+. The player flies a "
+                  "fighter jet through 6 fictional operations and defeats boss ships. It provides short, fun gaming sessions.\n"
+                  "3. Access: no setup, login or account. Tap TAKE OFF on the main menu; Captain Ece explains the controls (drag the jet "
+                  "with a finger, firing is automatic, bomb button at bottom right).\n"
+                  "4. External services: only Apple In-App Purchase (StoreKit) for gem packs. No servers, no analytics, no ads, no AI services. "
+                  "Fonts may load from Google Fonts.\n"
+                  "5. Regional differences: none. The app works the same in all regions; only the language follows the device (7 languages).\n"
+                  "6. Regulated industry / third-party material: not applicable. All art, characters and names are original; no real flags or logos.\n"
+                  "7. In-App Purchase: four consumable gem packs (gems_80, gems_450, gems_1000, gems_2200), opened with the gem button on the "
+                  "main menu (STORE). Gems unlock jets earlier and let the player continue a mission after being shot down. "
+                  "Everything can also be earned by playing."))
 
 # locale -> (shots folder, app name, subtitle, keywords, promo text, description)
 L = {}
