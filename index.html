@@ -573,7 +573,7 @@ const I18N_SRC={
  trial:['DENEME SÜRÜMÜ','TEST VERSION','测试版','VERSIÓN DE PRUEBA','VERSION DE TEST','TESTVERSION','ТЕСТОВАЯ ВЕРСИЯ'],
  triald:['Gerçek ödeme mağaza sürümünde açılacak.','Real payments will open in the store version.','真实支付将在商店版本中开放。','Los pagos reales llegarán con la versión de tienda.','Les vrais paiements arriveront avec la version boutique.','Echte Zahlungen kommen mit der Store-Version.','Реальная оплата появится в версии для магазина.'],
  fell:['DÜŞTÜN!','SHOT DOWN!','被击落！','¡DERRIBADO!','ABATTU !','ABGESCHOSSEN!','СБИТ!'],
- contq:['Kaldığın yerden devam etmek ister misin?','Continue where you left off?','要从原地继续吗？','¿Quieres seguir donde te quedaste?','Continuer là où vous en étiez ?','Dort weitermachen, wo du warst?','Продолжить с того же места?'],
+ contq:['Kaldığın yerden devam et: tam can, tam silah gücü ve 8 sn seri ateş!','Continue where you left off: full health, full firepower and 8 s rapid fire!','原地继续：满血、满火力，并获得 8 秒速射！','Sigue donde te quedaste: vida completa, potencia de fuego máxima y 8 s de disparo rápido.','Continuez là où vous en étiez : vie pleine, puissance de feu maximale et 8 s de tir rapide !','Weitermachen, wo du warst: volle Gesundheit, volle Feuerkraft und 8 s Schnellfeuer!','Продолжить с того же места: полное здоровье, полная огневая мощь и 8 с скорострельности!'],
  contgo:['DEVAM ET • {n} ELMAS','CONTINUE • {n} GEMS','继续 • {n} 钻石','SEGUIR • {n} GEMAS','CONTINUER • {n} GEMMES','WEITER • {n} EDELSTEINE','ДАЛЬШЕ • {n} КРИСТАЛЛОВ'],
  contlack:['Yeterli elmasın yok ({a} / {b})','Not enough gems ({a} / {b})','钻石不足（{a} / {b}）','No tienes gemas suficientes ({a} / {b})','Pas assez de gemmes ({a} / {b})','Nicht genug Edelsteine ({a} / {b})','Не хватает кристаллов ({a} / {b})'],
  contok:['Tam canla, {n} hakkın var','Full health, {n} continues left','满血复活，剩余 {n} 次机会','Con vida completa, te quedan {n}','Santé pleine, encore {n} essais','Volle Gesundheit, noch {n} Versuche','Полное здоровье, попыток: {n}'],
@@ -593,7 +593,7 @@ const I18N_SRC={
  reset:['SIFIRLA','RESET','重置','REINICIAR','EFFACER','LÖSCHEN','СБРОС'],
  sure:['EMİN MİSİN?','ARE YOU SURE?','确定吗？','¿SEGURO?','SÛR ?','SICHER?','ТОЧНО?'],
  resetdone:['SIFIRLANDI','DONE','已重置','HECHO','FAIT','ERLEDIGT','ГОТОВО'],
- version:['Sürüm 4.4','Version 4.4','版本 4.4','Versión 4.4','Version 4.4','Version 4.4','Версия 4.4'],
+ version:['Sürüm 4.5','Version 4.5','版本 4.5','Versión 4.5','Version 4.5','Version 4.5','Версия 4.5'],
  rate_t:['Oyunu puanla','Rate the game','为游戏评分','Valora el juego','Noter le jeu','Spiel bewerten','Оценить игру'],
  rate_d:['Beğendiysen Google Play\'de puan ver, bize çok yardımı olur','If you enjoy it, rate us on Google Play — it really helps','喜欢的话请在 Google Play 上评分，这对我们帮助很大','Si te gusta, valóranos en Google Play, nos ayuda mucho','Si le jeu vous plaît, notez-le sur Google Play, ça nous aide beaucoup','Wenn es dir gefällt, bewerte uns bei Google Play – das hilft sehr','Если нравится, поставь оценку в Google Play — это очень помогает'],
  rate_b:['PUANLA','RATE','评分','VALORAR','NOTER','BEWERTEN','ОЦЕНИТЬ'],
@@ -2700,7 +2700,7 @@ function offerContinue(){
 }
 function revive(){
   const c=contCost();if(gems<c)return;gems-=c;RUN.revives=(RUN.revives||0)+1;saveAll();clearInterval(contTimer);
-  player.hp=player.max;player.inv=3;player.shield=Math.max(player.shield,3);eb=[];lasers=[];
+  player.hp=player.max;player.inv=3;player.shield=Math.max(player.shield,3);player.power=3;player.rapid=Math.max(player.rapid,8);player.bombs=Math.max(player.bombs,1);eb=[];lasers=[];
   enemies.forEach(e=>{if(e.k!=='boss'&&Math.hypot(e.x-player.x,e.y-player.y)<200*S)e.hp=0;});
   rings.push({x:player.x,y:player.y,r:20,max:Math.max(W,H),life:1,col:'#4fd8ff'});
   showOnly(null);hud.hidden=false;$('bombBtn').hidden=false;running=true;paused=false;last=performance.now();
