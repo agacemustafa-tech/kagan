@@ -1294,7 +1294,7 @@ window.SFXGEN=(()=>{
 // SFXGEN-END
 const SND={c:null,m:null,nb:null,eng:null,muted:false,B:{},act:{},
   init(){if(this.c)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-    this.c=new AC();this.m=this.c.createGain();this.m.gain.value=.6;const cp=this.c.createDynamicsCompressor();cp.threshold.value=-14;cp.knee.value=10;cp.ratio.value=4;cp.attack.value=.003;cp.release.value=.25;this.m.connect(cp);cp.connect(this.c.destination);
+    this.c=new AC();this.m=this.c.createGain();this.m.gain.value=.6;const cp=this.c.createDynamicsCompressor();cp.threshold.value=-6;cp.knee.value=8;cp.ratio.value=2.5;cp.attack.value=.004;cp.release.value=.12;this.m.connect(cp);cp.connect(this.c.destination);
     this.sfxG=this.c.createGain();this.sfxG.gain.value=SET.sfx?1:0;this.sfxG.connect(this.m);
     this.musG=this.c.createGain();this.musG.gain.value=SET.mus?1:0;this.musG.connect(this.m);
     const len=this.c.sampleRate;const b=this.c.createBuffer(1,len,this.c.sampleRate),d=b.getChannelData(0);
@@ -1321,7 +1321,8 @@ const SND={c:null,m:null,nb:null,eng:null,muted:false,B:{},act:{},
       ()=>{const e=c.createBufferSource();e.buffer=mkh(G.engine(h,7));e.loop=true;e.connect(this.eng);e.start();try{this.engSrc.disconnect();this.engSrc.stop();}catch(x){}this.engSrc=e;this.engV=.13;}];
     let i=0;const step=()=>{if(i>=jobs.length)return;try{jobs[i]();}catch(e){}i++;setTimeout(step,30);};setTimeout(step,60);},
   // play one variant of a sample: random pitch spread, optional reverb send, voice cap per sound
-  play(k,vol,o){const L=this.B[k];if(!this.c||!L)return false;o=o||{};const mx=o.max||6;if((this.act[k]||0)>=mx)return true;
+  boomN(){const a=this.act;return(a.boomS||0)+(a.boomM||0)+(a.boomL||0);},
+  play(k,vol,o){const L=this.B[k];if(!this.c||!L)return false;if(this.c.state!=='running')this.c.resume();o=o||{};const mx=o.max||6;if((this.act[k]||0)>=mx)return true;
     const c=this.c,s=c.createBufferSource(),g=c.createGain();s.buffer=L[Math.floor(Math.random()*L.length)];
     s.playbackRate.value=1+(Math.random()*2-1)*(o.vary==null?.05:o.vary);g.gain.value=vol;s.connect(g);g.connect(this.sfxG);
     if(o.wet&&this.rev.buffer){const w=c.createGain();w.gain.value=o.wet;g.connect(w);w.connect(this.revIn);}
@@ -1344,8 +1345,8 @@ const SND={c:null,m:null,nb:null,eng:null,muted:false,B:{},act:{},
   flare(){if(this.play('flare',.55,{wet:.2}))return;const n=this.now();for(let i=0;i<4;i++){this.noise(.18,.05,3500,n+i*.07,1);}this.tone(900,.3,'sine',.02,300,n);},
   missile(far){if(this.play(far?'sam':'missile',far?.45:.6,{max:4,wet:far?.35:.22}))return;this.noise(.35,.07,2600)},
   tick(){this.tone(1800,.025,'square',.012)},
-  boom(sz){const r=sz/(typeof S==='number'&&S>0?S:1),k=r<30?'boomS':r<60?'boomM':'boomL';if(this.play(k,k==='boomS'?.5:k==='boomM'?.7:.85,{max:k==='boomS'?5:3,vary:.09,wet:.28}))return;this.noise(.3+sz*.007,Math.min(.55,.16+sz*.004),2000);this.tone(110,.35+sz*.004,'sine',Math.min(.4,.15+sz*.003),35);},
-  hurt(){if(this.play('hit',.8,{max:2,wet:.15}))return;this.tone(320,.45,'sawtooth',.16,55);this.noise(.5,.3,1000)},
+  boom(sz){const r=sz/(typeof S==='number'&&S>0?S:1),k=r<30?'boomS':r<60?'boomM':'boomL';if(this.boomN()>=4||this.play(k,k==='boomS'?.28:k==='boomM'?.4:.55,{max:k==='boomS'?3:2,vary:.09,wet:.22}))return;this.noise(.3+sz*.007,Math.min(.55,.16+sz*.004),2000);this.tone(110,.35+sz*.004,'sine',Math.min(.4,.15+sz*.003),35);},
+  hurt(){if(this.play('hit',.6,{max:2,wet:.12}))return;this.tone(320,.45,'sawtooth',.16,55);this.noise(.5,.3,1000)},
   power(){const n=this.now();[523,659,784,1047].forEach((f,i)=>this.tone(f,.14,'triangle',.13,null,n+i*.06))},
   shield(){this.tone(380,.45,'sine',.16,1300)},
   coin(){const n=this.now();this.tone(988,.08,'square',.06,null,n);this.tone(1319,.25,'square',.06,null,n+.08);},
@@ -1354,7 +1355,7 @@ const SND={c:null,m:null,nb:null,eng:null,muted:false,B:{},act:{},
   fanfare(){const n=this.now();[[523,0,.15],[659,.15,.15],[784,.3,.15],[1047,.45,.5],[784,.75,.12],[1047,.9,.6]].forEach(a=>{
     this.tone(a[0],a[2],'square',.06,null,n+a[1]);this.tone(a[0]/2,a[2],'triangle',.1,null,n+a[1]);});},
   over(){const n=this.now();[392,349,311,262].forEach((f,i)=>this.tone(f,.35,'triangle',.14,null,n+i*.3));},
-  bomb(){if(this.play('bomb',1,{max:2,vary:.04,wet:.35}))return;this.noise(1.4,.6,1400);this.tone(70,1.2,'sine',.5,25);this.tone(900,.5,'sawtooth',.06,120);},
+  bomb(){if(this.play('bomb',.7,{max:1,vary:.04,wet:.3}))return;this.noise(1.4,.6,1400);this.tone(70,1.2,'sine',.5,25);this.tone(900,.5,'sawtooth',.06,120);},
   gold(){this.tone(1568,.06,'square',.03);this.tone(2093,.12,'square',.03,null,this.now()+.05);},
   laser(){this.tone(180,.7,'sawtooth',.09,90);this.noise(.7,.12,3500,null,true);},
   warn(){this.tone(1200,.08,'square',.04);this.tone(1200,.08,'square',.04,null,this.now()+.14);},
