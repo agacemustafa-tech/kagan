@@ -2448,7 +2448,7 @@ function update(dt){
     if(phaseT>=4.2){level++;theme=THEMES[(level-1)%THEMES.length];buildScenery();eb=[];lasers=[];startLevel();updateHud();MUS.step=0;}}
   if(phase!=='clear'&&fade>0)fade=Math.max(0,fade-dt*1.5);
   if(phase!=='clear'){fireT-=dt;if(fireT<=0){firePlayer();fireT=J.rate*(1-UP.rate*.07)*(player.rapid>0?.5:1);}
-    if(player.power>=(J.miss||3)){missT-=dt;if(missT<=0){fireMissiles();missT=player.rapid>0?.5:.9;}}}
+    if(player.power>=(J.miss||3)){missT-=dt;if(missT<=0&&enemies.some(e=>e.y>e.s*.3&&e.y<H)){fireMissiles();missT=player.rapid>0?.5:.9;}}} // missiles only when a target is on screen
   for(let i=pb.length-1;i>=0;i--){const b=pb[i];
     if(b.missile){b.life-=dt;let tg=null,bd=1e9;enemies.forEach(e=>{const d=(e.x-b.x)**2+(e.y-b.y)**2;if(e.y>0&&d<bd){bd=d;tg=e;}});
       if(tg){const a=Math.atan2(tg.y-b.y,tg.x-b.x);b.vx+=Math.cos(a)*900*dt;b.vy+=Math.sin(a)*900*dt;}else b.vy-=600*dt;
