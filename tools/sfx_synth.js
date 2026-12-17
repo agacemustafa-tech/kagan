@@ -69,7 +69,7 @@ const SFXGEN=(()=>{
       const imp=f1(w,4200,sr)*Math.exp(-t/.012)*1.4+Math.sin(TAU2*(50*t+70*(1-Math.exp(-t*18))/18))*Math.exp(-t/.06);
       let ring=0;modes.forEach(([f,tau,p])=>ring+=Math.sin(TAU2*f*t+p)*Math.exp(-t/tau));
       const crunch=f2(w,1500,.8,sr).bp*Math.exp(-t/.08)*(0.6+0.4*Math.sin(TAU2*37*t));
-      a[i]=sat(imp+ring*.22+crunch*.7,1.6);}
+      a[i]=sat(imp+crunch*.8,1.6);} // no ringing modes: they sounded like a doorbell
     return fade(norm(a,.92),sr,30);}
 
   // flare dispenser: four pyrotechnic pops then burning hiss
