@@ -2160,12 +2160,12 @@ function fireMissiles(){[-1,1].forEach(dd=>pb.push({x:player.x+dd*22*S,y:player.
 function aimed(e,spd,spread,extra){const st=J.stealth||0;const a=Math.atan2(player.y-e.y,player.x-e.x)+(spread||0)+rnd(-st,st);
   const b={x:e.x,y:e.y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:5};if(extra)Object.assign(b,extra);eb.push(b);}
 function ringShot(x,y,n,spd,off,r){for(let q=0;q<n;q++){const a=q/n*TAU+(off||0);eb.push({x,y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:r||6});}}
-function explode(x,y,size,col){
+function explode(x,y,size,col,quiet){
   const n=Math.floor(10+size*.8);
   for(let i=0;i<n;i++){const a=rnd(0,TAU),v=rnd(40,260)*size/30;
     parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,dec:rnd(1,2),r:rnd(2,5)*size/25,c:Math.random()<.5?'#ffd27a':col||'#ff6a3a'});}
   for(let i=0;i<Math.floor(size/6);i++)parts.push({x:x+rnd(-size*.4,size*.4),y:y+rnd(-size*.4,size*.4),vx:rnd(-20,20),vy:rnd(-20,20)+40,life:1,dec:.7,r:rnd(5,10)*size/30,c:'smoke'});
-  rings.push({x,y,r:size*.3,max:size*1.8,life:1});shake=Math.max(shake,Math.min(.5,size/90));SND.boom(size);
+  rings.push({x,y,r:size*.3,max:size*1.8,life:1});shake=Math.max(shake,Math.min(.5,size/90));if(!quiet)SND.boom(size);
 }
 function breakCombo(){if(combo.mult>1)pops.push({x:player.x,y:player.y-60*S,txt:L('comboend'),c:'#ff8a8a',life:1});combo.kills=0;combo.t=0;combo.mult=1;}
 function damagePlayer(){
@@ -2496,7 +2496,7 @@ function update(dt){
       const gn={drone:.25,fighter:.6,bomber:1,heli:1,kami:.3,mine:.4}[e.k]||0;
       if(e.k==='boss')dropGold(e.x,e.y,isHard()?40:24);else if(Math.random()<gn)dropGold(e.x,e.y,e.k==='bomber'?4:e.k==='heli'?3:e.k==='fighter'?2:1);
       if(e.k==='mine')ringShot(e.x,e.y,6+Math.floor(DL/2),170,rnd(0,1));
-      if(e.k==='boss')bossDown(e);else explode(e.x,e.y,e.s*1.4);
+      if(e.k==='boss')bossDown(e);else explode(e.x,e.y,e.s*1.4,null,e.k==='drone'||e.k==='kami'); // drones go down silently
       enemies.splice(i,1);updateHud();continue;}
     if(e.y>H+80||e.y<-900||(e.k==='kami'&&e.dive&&(e.x<-60||e.x>W+60||e.y<-80)))enemies.splice(i,1);
   }
