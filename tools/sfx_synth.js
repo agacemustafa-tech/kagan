@@ -12,13 +12,13 @@ const SFXGEN=(()=>{
   const sat=(x,d)=>Math.tanh(x*d)/Math.tanh(d);
 
   // one cannon round: sharp muzzle crack + chest thump + short mechanical tail
-  function cannon(sr,seed,o){o=o||{};const hi=o.hi||1,dur=o.dur||.16,n=Math.round(sr*dur),a=new Float32Array(n),r=rng(seed),f1=svf(),f2=lp1();
+  function cannon(sr,seed,o){o=o||{};const hi=o.hi||1,dur=o.dur||.16,n=Math.round(sr*dur),a=new Float32Array(n),r=rng(seed),f1=svf(),f2=lp1(),f4=lp1();
     for(let i=0;i<n;i++){const t=i/sr,w=r();
-      const click=w*Math.exp(-t/.0007);
-      const crack=f1(w,(2600*hi)*Math.exp(-t*9)+900*hi,.7,sr).bp*Math.exp(-t/.018)*1.6;
+      const click=f4(w,3500,sr)*Math.exp(-t/.0009);
+      const crack=f1(w,(1700*hi)*Math.exp(-t*9)+700*hi,.9,sr).bp*Math.exp(-t/.016)*1.1;
       const fr=(150*hi)*Math.exp(-t*25)+55*hi,ph=TAU2*(55*hi*t+(150*hi)*(1-Math.exp(-t*25))/25);
       const thump=Math.sin(ph)*Math.exp(-t/.032)*(fr>0?1:0);
-      const tail=f2(w,900*hi,sr)*Math.exp(-t/.05)*.8;
+      const tail=f2(w,900*hi,sr)*Math.exp(-t/.05)*.6;
       a[i]=sat(click*.9+crack+thump*.95+tail,1.8);}
     return fade(norm(a,.95),sr,8);}
 
@@ -35,18 +35,19 @@ const SFXGEN=(()=>{
 
   // explosion: blast crack + sweeping fireball + low rumble + sub thump + falling debris
   function explosion(sr,seed,s){const dur=.9+1.9*s,n=Math.round(sr*dur),r=rng(seed),f1=svf(),br=lp1(),f2=lp1(),f3=svf();
-    const C=[0,1,2,3,4].map(()=>new Float32Array(n));let brown=0,gEnv=0;
+    const C=[0,1,2,3,4].map(()=>new Float32Array(n)),ck=lp1();let brown=0,gEnv=0;
     const tb=.07+.16*s,td=.14+.4*s,tr=.3+1.0*s,sub=60-18*s;
     for(let i=0;i<n;i++){const t=i/sr,w=r();
       brown=brown*.997+w*.06;
-      C[0][i]=w*Math.exp(-t/.004);                                                   // blast crack
-      C[1][i]=f1(w,180+3600*Math.exp(-t/tb),.9,sr).lp*Math.min(1,t/.003)*Math.exp(-t/td); // fireball
+      C[0][i]=ck(w,2200+1500*s,sr)*Math.exp(-t/.006);                                                   // blast crack
+      C[1][i]=f1(w,260+(1500+900*s)*Math.exp(-t/tb),1.3,sr).lp*Math.min(1,t/.003)*Math.exp(-t/td); // fireball
       C[2][i]=f2(br(brown,140-50*s,sr),70+30*(1-s),sr)*Math.min(1,t/.012)*Math.exp(-t/tr); // rumble
       C[3][i]=Math.sin(TAU2*(sub*t+(sub*1.4)*(1-Math.exp(-t*7))/7))*Math.exp(-t/(.12+.18*s)); // sub thump
       if(Math.random()<(70*Math.exp(-t/(.35+.4*s)))/sr)gEnv=.3+Math.random()*.7;     // debris grains
-      gEnv*=Math.exp(-1/(sr*.004));C[4][i]=f3(w,2600+1800*Math.random(),1.2,sr).bp*gEnv;}
-    const g=[.75-.25*s,1,.75+.25*s,.6+.3*s,.22];C.forEach(c=>norm(c,1));
-    const a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=sat(C[0][i]*g[0]+C[1][i]*g[1]+C[2][i]*g[2]+C[3][i]*g[3]+C[4][i]*g[4],1.6);
+      gEnv*=Math.exp(-1/(sr*.004));C[4][i]=f3(w,1500+1200*Math.random(),1.2,sr).bp*gEnv;}
+    // phone speakers barely reproduce < 200 Hz: the fireball body carries the sound, saturation adds audible harmonics to the low end
+    const g=[.3-.1*s,1.2,.16+.1*s,.35+.1*s,.08];C.forEach(c=>norm(c,1));
+    const a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=sat(C[0][i]*g[0]+C[1][i]*g[1]+C[2][i]*g[2]+C[3][i]*g[3]+C[4][i]*g[4],2.6);
     return fade(norm(a,.97),sr,60);}
 
   function mix(sr,parts,dur){const n=Math.round(sr*dur),a=new Float32Array(n);parts.forEach(([b,at,g])=>{const o=Math.round(at*sr);for(let i=0;i<b.length&&i+o<n;i++)a[i+o]+=b[i]*g;});return a;}
