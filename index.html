@@ -1327,7 +1327,7 @@ const SND={c:null,m:null,nb:null,eng:null,muted:false,B:{},act:{},
       ()=>add('boomL',mkh(G.explosion(h,6,.9))),()=>add('boomL',mkh(G.explosion(h,61,.9))),
       ()=>add('missile',mkh(G.missile(h,6))),()=>add('flare',mkh(G.flare(h,1))),
       ()=>add('bomb',mkh(G.bomb(h,8))),
-      ()=>{const e=c.createBufferSource();e.buffer=mkh(G.engine(h,7));e.loop=true;e.connect(this.eng);e.start();try{this.engSrc.disconnect();this.engSrc.stop();}catch(x){}this.engSrc=e;this.engV=.1;}];
+      ()=>{const e=c.createBufferSource();e.buffer=mkh(G.engine(h,7));e.loop=true;e.connect(this.eng);e.start();try{this.engSrc.disconnect();this.engSrc.stop();}catch(x){}this.engSrc=e;this.engV=.07;}];
     let i=0;const step=()=>{if(i>=jobs.length)return;try{jobs[i]();}catch(e){}i++;setTimeout(step,30);};setTimeout(step,60);},
   // play one variant of a sample: random pitch spread, optional reverb send, voice cap per sound
   boomN(){const a=this.act;return(a.boomS||0)+(a.boomM||0)+(a.boomL||0);},
@@ -1339,7 +1339,7 @@ const SND={c:null,m:null,nb:null,eng:null,muted:false,B:{},act:{},
   bus:null,out(){return this.bus==='mus'?this.musG:this.sfxG;},
   apply(){if(!this.c)return;this.sfxG.gain.value=SET.sfx?1:0;this.musG.gain.value=SET.mus?1:0;},
   resume(){if(this.c&&this.c.state!=='running')this.c.resume();},
-  engine(on){if(this.eng)this.eng.gain.setTargetAtTime(0,this.c.currentTime,.3);},/* motor sesi kapalı (deneme) */
+  engine(on){if(this.eng)this.eng.gain.setTargetAtTime(on?(this.engV||.06):0,this.c.currentTime,.3);},
   now(){return this.c?this.c.currentTime:0},
   tone(fr,dur,type,vol,to,when){if(!this.c)return;const t0=when||this.c.currentTime,o=this.c.createOscillator(),g=this.c.createGain();
     o.type=type;o.frequency.setValueAtTime(fr,t0);if(to)o.frequency.exponentialRampToValueAtTime(to,t0+dur);
