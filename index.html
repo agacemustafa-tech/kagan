@@ -1339,7 +1339,7 @@ const SND={c:null,m:null,nb:null,eng:null,muted:false,B:{},act:{},
   bus:null,out(){return this.bus==='mus'?this.musG:this.sfxG;},
   apply(){if(!this.c)return;this.sfxG.gain.value=SET.sfx?1:0;this.musG.gain.value=SET.mus?1:0;},
   resume(){if(this.c&&this.c.state!=='running')this.c.resume();},
-  engine(on){if(this.eng)this.eng.gain.setTargetAtTime(on?(this.engV||.09):0,this.c.currentTime,.3);},
+  engine(on){if(this.eng)this.eng.gain.setTargetAtTime(0,this.c.currentTime,.3);},/* motor sesi kapalı (deneme) */
   now(){return this.c?this.c.currentTime:0},
   tone(fr,dur,type,vol,to,when){if(!this.c)return;const t0=when||this.c.currentTime,o=this.c.createOscillator(),g=this.c.createGain();
     o.type=type;o.frequency.setValueAtTime(fr,t0);if(to)o.frequency.exponentialRampToValueAtTime(to,t0+dur);
