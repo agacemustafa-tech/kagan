@@ -1222,15 +1222,15 @@ window.SFXGEN=(()=>{
     return fade(norm(a,.95),sr,8);}
 
   // rocket motor: ignition pop, roaring flutter that recedes (falling band = doppler/distance)
-  function missile(sr,seed,o){o=o||{};const far=o.far?1:0,dur=far?1.9:1.6,n=Math.round(sr*dur),a=new Float32Array(n),r=rng(seed),f1=svf(),f2=lp1(),f3=lp1(),fl=lp1(),dist=lp1();
+  function missile(sr,seed,o){o=o||{};const far=o.far?1:0,dur=far?1.9:.75,n=Math.round(sr*dur),a=new Float32Array(n),r=rng(seed),f1=svf(),f2=lp1(),f3=lp1(),fl=lp1(),dist=lp1(),soft=lp1();
     for(let i=0;i<n;i++){const t=i/sr,w=r();
-      const ign=f2(w,3200,sr)*Math.exp(-t/.035)*(far?.35:1)+Math.sin(TAU2*(45*t+45*(1-Math.exp(-t*12))/12))*Math.exp(-t/.08)*(far?.3:.7);
+      const ign=f2(w,far?3200:1600,sr)*Math.exp(-t/(far?.035:.02))*(far?.35:.6)+Math.sin(TAU2*(45*t+45*(1-Math.exp(-t*12))/12))*Math.exp(-t/.08)*(far?.3:.8);
       const flut=1+.28*Math.sin(TAU2*23*t+3*Math.sin(TAU2*1.7*t))+.6*fl(r(),35,sr);
-      const fc=650+1500*Math.exp(-t*1.6);
-      const motor=(f1(w,fc,.55,sr).bp*1.1+f3(w,280,sr)*1.4)*flut;
-      const env=Math.min(1,t/.03)*Math.exp(-t/(far?.7:.55));
-      let v=ign+motor*env;if(far)v=dist(v,1300,sr);a[i]=sat(v,1.5);}
-    return fade(norm(a,far?.6:.9),sr,40);}
+      const fc=far?650+1500*Math.exp(-t*1.6):380+700*Math.exp(-t*4);
+      const motor=(f1(w,fc,.7,sr).bp*(far?1.1:.8)+f3(w,far?280:220,sr)*1.4)*flut;
+      const env=Math.min(1,t/.03)*Math.exp(-t/(far?.7:.18));
+      let v=ign+motor*env;v=far?dist(v,1300,sr):soft(v,1800,sr);a[i]=sat(v,1.5);}
+    return fade(norm(a,far?.6:.9),sr,far?40:60);}
 
   // explosion: blast crack + sweeping fireball + low rumble + sub thump + falling debris
   function explosion(sr,seed,s){const dur=.9+1.9*s,n=Math.round(sr*dur),r=rng(seed),f1=svf(),br=lp1(),f2=lp1(),f3=svf();
@@ -1344,7 +1344,7 @@ const SND={c:null,m:null,nb:null,eng:null,muted:false,B:{},act:{},
   shoot(){if(this.play('wing',.1,{max:3,vary:.08}))return;this.tone(1800,.09,'sawtooth',.016,420);this.tone(2400,.05,'sine',.012,900)},
   gun(){if(this.play('gun',.24,{max:4,vary:.06,wet:.05}))return;this.noise(.05,.05,2200);this.tone(140,.05,'square',.02,70)},
   flare(){if(this.play('flare',.55,{wet:.2}))return;const n=this.now();for(let i=0;i<4;i++){this.noise(.18,.05,3500,n+i*.07,1);}this.tone(900,.3,'sine',.02,300,n);},
-  missile(far){if(this.play(far?'sam':'missile',far?.45:.6,{max:4,wet:far?.35:.22}))return;this.noise(.35,.07,2600)},
+  missile(far){if(this.play(far?'sam':'missile',far?.32:.3,{max:far?2:1,wet:far?.3:.12}))return;this.noise(.35,.07,2600)},
   tick(){this.tone(1800,.025,'square',.012)},
   boom(sz){const r=sz/(typeof S==='number'&&S>0?S:1),k=r<30?'boomS':r<60?'boomM':'boomL';if(this.boomN()>=4||this.play(k,k==='boomS'?.28:k==='boomM'?.4:.55,{max:k==='boomS'?3:2,vary:.09,wet:.22}))return;this.noise(.3+sz*.007,Math.min(.55,.16+sz*.004),2000);this.tone(110,.35+sz*.004,'sine',Math.min(.4,.15+sz*.003),35);},
   hurt(){if(this.play('hit',.6,{max:2,wet:.12}))return;this.tone(320,.45,'sawtooth',.16,55);this.noise(.5,.3,1000)},

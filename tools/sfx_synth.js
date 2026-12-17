@@ -23,15 +23,15 @@ const SFXGEN=(()=>{
     return fade(norm(a,.95),sr,8);}
 
   // rocket motor: ignition pop, roaring flutter that recedes (falling band = doppler/distance)
-  function missile(sr,seed,o){o=o||{};const far=o.far?1:0,dur=far?1.9:1.6,n=Math.round(sr*dur),a=new Float32Array(n),r=rng(seed),f1=svf(),f2=lp1(),f3=lp1(),fl=lp1(),dist=lp1();
+  function missile(sr,seed,o){o=o||{};const far=o.far?1:0,dur=far?1.9:.75,n=Math.round(sr*dur),a=new Float32Array(n),r=rng(seed),f1=svf(),f2=lp1(),f3=lp1(),fl=lp1(),dist=lp1(),soft=lp1();
     for(let i=0;i<n;i++){const t=i/sr,w=r();
-      const ign=f2(w,3200,sr)*Math.exp(-t/.035)*(far?.35:1)+Math.sin(TAU2*(45*t+45*(1-Math.exp(-t*12))/12))*Math.exp(-t/.08)*(far?.3:.7);
+      const ign=f2(w,far?3200:1600,sr)*Math.exp(-t/(far?.035:.02))*(far?.35:.6)+Math.sin(TAU2*(45*t+45*(1-Math.exp(-t*12))/12))*Math.exp(-t/.08)*(far?.3:.8);
       const flut=1+.28*Math.sin(TAU2*23*t+3*Math.sin(TAU2*1.7*t))+.6*fl(r(),35,sr);
-      const fc=650+1500*Math.exp(-t*1.6);
-      const motor=(f1(w,fc,.55,sr).bp*1.1+f3(w,280,sr)*1.4)*flut;
-      const env=Math.min(1,t/.03)*Math.exp(-t/(far?.7:.55));
-      let v=ign+motor*env;if(far)v=dist(v,1300,sr);a[i]=sat(v,1.5);}
-    return fade(norm(a,far?.6:.9),sr,40);}
+      const fc=far?650+1500*Math.exp(-t*1.6):380+700*Math.exp(-t*4);
+      const motor=(f1(w,fc,.7,sr).bp*(far?1.1:.8)+f3(w,far?280:220,sr)*1.4)*flut;
+      const env=Math.min(1,t/.03)*Math.exp(-t/(far?.7:.18));
+      let v=ign+motor*env;v=far?dist(v,1300,sr):soft(v,1800,sr);a[i]=sat(v,1.5);}
+    return fade(norm(a,far?.6:.9),sr,far?40:60);}
 
   // explosion: blast crack + sweeping fireball + low rumble + sub thump + falling debris
   function explosion(sr,seed,s){const dur=.9+1.9*s,n=Math.round(sr*dur),r=rng(seed),f1=svf(),br=lp1(),f2=lp1(),f3=svf();
