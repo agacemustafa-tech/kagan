@@ -1,0 +1,27 @@
+# Creates the new App Store version, attaches the newest build, sets "What's New" and submits for review.
+# Log is pushed to the "asc-release-log" branch.
+name: App Store release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [tools/asc_release.py, .github/workflows/asc-release.yml]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Release
+        id: asc
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          pip install -q pyjwt cryptography
+          python -u tools/asc_release.py 2>&1 | tee "$RUNNER_TEMP/asc.log"; exit ${PIPESTATUS[0]}
