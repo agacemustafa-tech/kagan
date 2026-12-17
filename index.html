@@ -2706,6 +2706,9 @@ let pendingStart=false;
 function begin(){
   if(!eceSession){eceSession=true;store.set('kaanHelped',1);const g=STAT.games||0;
     eceShow('salute',g<3?L('e_intro'):L('r_go'+(g%3)),L('e_go'),begin);return;}
+  // never show the flat 2D placeholder: wait (max ~4 s) until the 3D sprites of the jet and its helpers are baked
+  {const need=m=>m&&MODELS3D[m.id]&&!m.spr3d&&!m.spr3dFail;const ms=[J,SIHA(),HELI()].filter(need);
+   if(ms.length&&(begin.w=(begin.w||0)+1)<=65){ms.forEach(m=>{if(!m.spr3dBusy)build3DSprites(m,MODELS3D[m.id]);});setTimeout(begin,60);return;}begin.w=0;}
   SND.init();SND.resume();SND.apply();reset();tgt.x=W/2;tgt.y=H*.8;running=true;paused=false;showOnly(null);hud.hidden=false;
   $('bombBtn').hidden=false;updateHud();
   SND.engine(true);MUS.start();SND.tone(200,1.2,'sawtooth',.06,600);
@@ -3106,12 +3109,12 @@ function build3DSprites(m,data){
   const RES=6,U={x:48,y:60,w:96,h:120},UNIT=42; // 1 model unit (half length) = 42 sprite units
   const off=document.createElement('canvas'),v=makeViewer();
   return v.init(off,data).then(ok=>{
-    if(!ok){m.spr3dBusy=false;freeViewer(v);return;}
+    if(!ok){m.spr3dBusy=false;m.spr3dFail=true;freeViewer(v);return;}
     const W=U.w*RES,H=U.h*RES,frames=[];
     BANKS.forEach(bk=>{
       v.render(0,0,0,1,{top:1,w:W,h:H,ox:U.w/2/UNIT,oy:U.h/2/UNIT,roll:-bk*1.1,light:[-0.5,0.8,-0.45]});
       const f=document.createElement('canvas');f.width=W;f.height=H;f.getContext('2d',{willReadFrequently:true}).drawImage(off,0,0);frames.push(f);});
-    if(!hasPixels(frames[4])){m.spr3dBusy=false;freeViewer(v);return;} // empty render: keep the 2D jet
+    if(!hasPixels(frames[4])){m.spr3dBusy=false;m.spr3dFail=true;freeViewer(v);return;} // empty render: keep the 2D jet
     const sh=document.createElement('canvas');sh.width=W;sh.height=H;const sg=sh.getContext('2d');
     if('filter' in sg)sg.filter='blur('+(2*RES)+'px)';sg.drawImage(frames[4],0,0);
     if('filter' in sg)sg.filter='none';sg.globalCompositeOperation='source-in';sg.fillStyle='#000';sg.fillRect(0,0,W,H);
