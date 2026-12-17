@@ -5,9 +5,9 @@ const SFXGEN=(()=>{
   const TAU2=Math.PI*2;
   function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296*2-1;};}
   // state-variable filter, cutoff may change per sample
-  function svf(){let lp=0,bp=0;return(x,fc,q,sr)=>{const f=2*Math.sin(Math.PI*Math.min(fc,sr*.22)/sr);const hp=x-lp-q*bp;bp+=f*hp;lp+=f*bp;return{lp,bp,hp};};}
+  function svf(){let lp=0,bp=0;return(x,fc,q,sr)=>{const f=2*Math.sin(Math.PI*Math.min(fc,sr*.15)/sr);const hp=x-lp-q*bp;bp+=f*hp;lp+=f*bp;return{lp,bp,hp};};}
   function lp1(){let y=0;return(x,fc,sr)=>{y+=(1-Math.exp(-TAU2*fc/sr))*(x-y);return y;};}
-  function norm(a,peak){let m=0;for(let i=0;i<a.length;i++)m=Math.max(m,Math.abs(a[i]));if(m>0){const k=peak/m;for(let i=0;i<a.length;i++)a[i]*=k;}return a;}
+  function norm(a,peak){for(let i=0;i<a.length;i++)if(!isFinite(a[i]))a[i]=0;let m=0;for(let i=0;i<a.length;i++)m=Math.max(m,Math.abs(a[i]));if(m>0){const k=peak/m;for(let i=0;i<a.length;i++)a[i]*=k;}return a;}
   function fade(a,sr,ms){const n=Math.min(a.length,Math.round(sr*ms/1000));for(let i=0;i<n;i++)a[a.length-1-i]*=i/n;return a;}
   const sat=(x,d)=>Math.tanh(x*d)/Math.tanh(d);
 
@@ -32,6 +32,14 @@ const SFXGEN=(()=>{
       const env=Math.min(1,t/.03)*Math.exp(-t/(far?.7:.18));
       let v=ign+motor*env;v=far?dist(v,1300,sr):soft(v,1800,sr);a[i]=sat(v,1.5);}
     return fade(norm(a,far?.6:.9),sr,far?40:60);}
+
+  // alternative launch sounds (style 1: launcher pop, 2: passing whoosh)
+  function launch(sr,seed,style){const dur=style===1?.4:.6,n=Math.round(sr*dur),a=new Float32Array(n),r=rng(seed),f1=svf(),f2=lp1(),f3=lp1();
+    for(let i=0;i<n;i++){const t=i/sr,w=r();let v;
+      if(style===1){v=Math.sin(TAU2*(70*t+90*(1-Math.exp(-t*30))/30))*Math.exp(-t/.045)*1.0+f2(w,1200,sr)*Math.exp(-t/.03)*.5+f1(w,900,.8,sr).bp*Math.min(1,t/.02)*Math.exp(-t/.09)*.5;}
+      else{const fc=500+2200*Math.sin(Math.PI*Math.min(1,t/dur))**2;const env=Math.sin(Math.PI*Math.min(1,t/dur))**1.5;v=f1(w,fc,1.4,sr).bp*env*.9+f3(w,300,sr)*env*.6;}
+      a[i]=sat(v,1.3);}
+    return fade(norm(a,.85),sr,30);}
 
   // explosion: blast crack + sweeping fireball + low rumble + sub thump + falling debris
   function explosion(sr,seed,s){const dur=.9+1.9*s,n=Math.round(sr*dur),r=rng(seed),f1=svf(),br=lp1(),f2=lp1(),f3=svf();
@@ -91,7 +99,7 @@ const SFXGEN=(()=>{
       L[i]=fa(r(),fc,sr)*e;R[i]=fb(r(),fc,sr)*e;}
     const slap=Math.round(sr*.09);L[slap]+=.5;R[slap+Math.round(sr*.011)]+=.45;return[L,R];}
 
-  return{cannon,missile,explosion,bomb,hit,flare,engine,impulse};
+  return{cannon,missile,launch,explosion,bomb,hit,flare,engine,impulse};
 })();
 // SFXGEN-END
 if(typeof module!=='undefined')module.exports=SFXGEN;
