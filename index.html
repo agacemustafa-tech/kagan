@@ -1350,7 +1350,7 @@ const SND={c:null,m:null,nb:null,eng:null,muted:false,B:{},act:{},
     const g=this.c.createGain();g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
     s.connect(f);f.connect(g);g.connect(this.out());s.start(t0,Math.random()*.5);s.stop(t0+dur+.05);},
   shoot(){return;/* kanat lazer sesi kapalı */if(this.play('wing',.07,{max:3,vary:.08}))return;this.tone(1800,.09,'sawtooth',.016,420);this.tone(2400,.05,'sine',.012,900)},
-  gun(){return;/* 20 mm top sesi kapalı (deneme) */if(this.play('gun',.18,{max:4,vary:.06,wet:.05}))return;this.noise(.05,.05,2200);this.tone(140,.05,'square',.02,70)},
+  gun(){if(this.play('gun',.06,{max:3,vary:.06}))return;this.noise(.05,.05,2200);this.tone(140,.05,'square',.02,70)},
   flare(){if(this.play('flare',.4,{wet:.2}))return;const n=this.now();for(let i=0;i<4;i++){this.noise(.18,.05,3500,n+i*.07,1);}this.tone(900,.3,'sine',.02,300,n);},
   missile(far){if(this.play(far?'sam':'missile',far?.24:.2,{max:far?2:1,wet:far?.3:.12}))return;this.noise(.35,.07,2600)},
   tick(){this.tone(1800,.025,'square',.012)},
