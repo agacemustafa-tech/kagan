@@ -2295,7 +2295,7 @@ function updateGround(dt){const fm=(1+(DL-1)*.15)*(uav&&uav.st==='hunt'&&uav.m.j
     if(g.y>H+60*S){grounds.splice(i,1);continue;}
     if(phase==='clear'||g.y<30||g.y>H*.72)continue;
     if(g.warn>0){g.warn-=dt;if(g.warn<=0){aimed(g,165+DL*8,0,{home:2.3,r:7,homing:1});
-        for(let k=0;k<8;k++)parts.push({x:g.x+rnd(-10,10)*S,y:g.y+rnd(-6,6)*S,vx:rnd(-30,30),vy:rnd(-30,30),life:1,dec:1,r:rnd(4,7)*S,c:'smoke'});SND.missile(1);}}
+        for(let k=0;k<8;k++)parts.push({x:g.x+rnd(-10,10)*S,y:g.y+rnd(-6,6)*S,vx:rnd(-30,30),vy:rnd(-30,30),life:1,dec:1,r:rnd(4,7)*S,c:'smoke'});}}
     else{g.cd-=dt*fm;if(g.cd<=0){g.warn=.8;g.cd=rnd(3.8,5)/(1+(DL-1)*.08);SND.warn();}}}
   // SİHA support
   if(uav){const u=uav,m=u.m,px=u.x;u.t+=dt;
