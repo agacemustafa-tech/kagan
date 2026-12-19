@@ -8,3 +8,7 @@ window.CdvPurchase = Object.assign({}, C, {
   Platform: M.Platform || C.Platform,
   ErrorCode: M.ErrorCode || C.ErrorCode,
 });
+
+// Native "rate this app" sheet (App Store / Google Play), used by the game after a won operation.
+import { InAppReview } from '@capacitor-community/in-app-review';
+window.InAppReview = InAppReview;
