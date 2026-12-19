@@ -1,25 +1,63 @@
-"""Create App Store version 4.5, attach the newest processed 4.5 build, set "What's New" in 7 languages
+"""Create the next App Store version, attach the newest processed 4.5 build, set "What's New" in 7 languages
 and submit it for review. Texts/screenshots are copied by Apple from the previous version. Safe to re-run."""
 import sys, time, urllib.error
 sys.path.insert(0, 'tools')
 from asc_listing import api, APP_ID, COPYRIGHT, L, SUPPORT, SITE
+import os, hashlib, urllib.request
 
-VER = '4.5'
+VER = '4.6'
 NEW = {
-    'tr': "• Elmasla devam edince tam silah gücü, füzeler ve 8 saniye seri ateş\n• Yeni, daha gerçekçi ses efektleri\n"
-          "• Ekranda henüz görünmeyen düşmanlar artık vurulmuyor\n• Oyun başında jetin her zaman 3D görünüyor\n• Hata düzeltmeleri",
-    'en-US': "• Continuing with gems now restores full firepower, missiles and 8 s of rapid fire\n• New, more realistic sound effects\n"
-             "• Enemies that are not yet on screen can no longer be hit\n• Your jet always appears in 3D from the first frame\n• Bug fixes",
-    'ru': "• Продолжение за кристаллы возвращает полную огневую мощь, ракеты и 8 с скорострельности\n• Новые, более реалистичные звуки\n"
-          "• Враги за пределами экрана больше не поражаются\n• Самолёт с первого кадра отображается в 3D\n• Исправления ошибок",
-    'de-DE': "• Weiterspielen mit Edelsteinen gibt volle Feuerkraft, Raketen und 8 s Schnellfeuer\n• Neue, realistischere Soundeffekte\n"
-             "• Gegner außerhalb des Bildschirms können nicht mehr getroffen werden\n• Dein Jet erscheint sofort in 3D\n• Fehlerbehebungen",
-    'fr-FR': "• Continuer avec des gemmes rend toute la puissance de feu, les missiles et 8 s de tir rapide\n• Nouveaux effets sonores plus réalistes\n"
-             "• Les ennemis hors de l'écran ne peuvent plus être touchés\n• Votre jet s'affiche en 3D dès la première image\n• Corrections de bugs",
-    'es-ES': "• Continuar con gemas devuelve toda la potencia de fuego, los misiles y 8 s de disparo rápido\n• Nuevos efectos de sonido más realistas\n"
-             "• Ya no se puede alcanzar a enemigos fuera de la pantalla\n• Tu caza aparece en 3D desde el primer momento\n• Corrección de errores",
-    'zh-Hans': "• 使用钻石继续游戏时恢复满火力、导弹并获得 8 秒速射\n• 全新更逼真的音效\n• 屏幕外的敌人不再会被击中\n• 战机从第一帧起即以 3D 显示\n• 错误修复",
+    'tr': "• İki yeni özel savaş uçağı: EJDER ve KARABASAN (elmasla)\n• Harekâtlar arası geçiş artık takılmıyor\n"
+          "• Oyunu değerlendirebilmen için mağaza puanlama penceresi\n• Hata düzeltmeleri",
+    'en-US': "• Two new exclusive fighters: EJDER and KARABASAN (with gems)\n• Smooth transitions between operations\n"
+             "• Rate the game right from the app\n• Bug fixes",
+    'ru': "• Два новых эксклюзивных истребителя: EJDER и KARABASAN (за кристаллы)\n• Плавный переход между операциями\n"
+          "• Оценка игры прямо в приложении\n• Исправления ошибок",
+    'de-DE': "• Zwei neue exklusive Kampfjets: EJDER und KARABASAN (mit Edelsteinen)\n• Flüssige Übergänge zwischen den Einsätzen\n"
+             "• Spiel direkt in der App bewerten\n• Fehlerbehebungen",
+    'fr-FR': "• Deux nouveaux chasseurs exclusifs : EJDER et KARABASAN (avec des gemmes)\n• Transitions fluides entre les opérations\n"
+             "• Notez le jeu directement dans l'app\n• Corrections de bugs",
+    'es-ES': "• Dos nuevos cazas exclusivos: EJDER y KARABASAN (con gemas)\n• Transiciones fluidas entre operaciones\n"
+             "• Valora el juego desde la app\n• Corrección de errores",
+    'zh-Hans': "• 两款全新专属战机：EJDER 和 KARABASAN（钻石购买）\n• 行动之间切换流畅不再卡顿\n• 可在游戏内直接评分\n• 错误修复",
 }
+PREVIEW = 'tools/preview/app-preview.mp4'   # 886x1920, 30 s, real gameplay captured on an iPhone
+
+
+def preview(vid):
+    """Upload the App Preview video to the primary language and Turkish (other languages fall back to the primary)."""
+    if not os.path.exists(PREVIEW):
+        print('  no preview file'); return []
+    prim = api('GET', f'/v1/apps/{APP_ID}')['data']['attributes'].get('primaryLocale')
+    locs = {x['attributes']['locale']: x['id'] for x in api('GET', f'/v1/appStoreVersions/{vid}/appStoreVersionLocalizations')['data']}
+    blob = open(PREVIEW, 'rb').read(); ids = []
+    for loc in dict.fromkeys([prim, 'tr']):
+        if loc not in locs: continue
+        sets = api('GET', f'/v1/appStoreVersionLocalizations/{locs[loc]}/appPreviewSets')['data']
+        ps = next((x for x in sets if x['attributes'].get('previewType') == 'IPHONE_67'), None)
+        if ps:
+            old = api('GET', f'/v1/appPreviewSets/{ps["id"]}/appPreviews')['data']
+            if old: print(f'  {loc}: preview already there'); ids += [o['id'] for o in old]; continue
+        else:
+            ps = api('POST', '/v1/appPreviewSets', {'data': {'type': 'appPreviewSets', 'attributes': {'previewType': 'IPHONE_67'},
+                'relationships': {'appStoreVersionLocalization': {'data': {'type': 'appStoreVersionLocalizations', 'id': locs[loc]}}}}})['data']
+        r = api('POST', '/v1/appPreviews', {'data': {'type': 'appPreviews', 'attributes': {'fileName': 'kagan-preview.mp4',
+            'fileSize': len(blob), 'mimeType': 'video/mp4', 'previewFrameTimeCode': '00:00:01:00'},
+            'relationships': {'appPreviewSet': {'data': {'type': 'appPreviewSets', 'id': ps['id']}}}}})['data']
+        for op in r['attributes']['uploadOperations']:
+            part = blob[op['offset']:op['offset'] + op['length']]
+            urllib.request.urlopen(urllib.request.Request(op['url'], data=part, method=op['method'],
+                headers={h['name']: h['value'] for h in op.get('requestHeaders', [])}), timeout=300).read()
+        api('PATCH', f'/v1/appPreviews/{r["id"]}', {'data': {'type': 'appPreviews', 'id': r['id'],
+            'attributes': {'uploaded': True, 'sourceFileChecksum': hashlib.md5(blob).hexdigest()}}})
+        print(f'  {loc}: preview uploaded'); ids.append(r['id'])
+    # Apple processes the video; wait until it is done before submitting
+    for _ in range(60):
+        st = [api('GET', f'/v1/appPreviews/{i}')['data']['attributes'].get('assetDeliveryState', {}).get('state') for i in ids]
+        print('  preview processing:', st)
+        if all(x in ('COMPLETE', 'FAILED') for x in st): break
+        time.sleep(20)
+    return ids
 
 
 def newest_build():
@@ -100,5 +138,9 @@ if __name__ == '__main__':
     api('PATCH', f'/v1/appStoreVersions/{v["id"]}/relationships/build', {'data': {'type': 'builds', 'id': b['id']}})
     print(f'  version {VER} uses build {b["attributes"].get("version")}')
     whats_new(v['id'])
+    try:
+        preview(v['id'])
+    except urllib.error.HTTPError:
+        print('  (preview failed, submitting without it)')
     submit(v['id'])
     print('\nDONE')
