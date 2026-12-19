@@ -1537,6 +1537,10 @@ function newFeat(y){
   return f;
 }
 function newCloud(y,layer){return{x:rnd(-60,W+60),y,w:rnd(70,160)*S,layer,blobs:Array.from({length:5},()=>[rnd(-.5,.5),rnd(-.2,.2),rnd(.25,.45)])};}
+// the next operation's ground texture is generated pixel by pixel (~0.2 s on a phone): do it while Captain Ece's
+// between-level screen is up and the game is paused, so the level change itself no longer stutters
+function prewarmNext(){const old=theme;try{theme=THEMES[level%THEMES.length];groundTile();
+  if(theme.feat==='island')for(let i=0;i<6;i++)islandSprite(i);if(theme.feat==='snow')for(let i=0;i<5;i++)mountainSprite(i);}catch(e){}theme=old;}
 function buildScenery(){
   if(W>0&&H>0){groundTile();if(theme.feat==='island')for(let i=0;i<6;i++)islandSprite(i);if(theme.feat==='snow')for(let i=0;i<5;i++)mountainSprite(i);}
   feats=[];for(let i=0;i<4;i++)feats.push(newFeat(rnd(-100,H)));
@@ -2443,7 +2447,7 @@ function update(dt){
     samT-=dt;if(samT<=0){spawnSam();samT=rnd(10,15)/(1+(DL-1)*.12);}
     if(phaseT>fightLen){phase='boss';phaseT=0;setTimeout(()=>{if(running&&phase==='boss')spawnBoss();},1500);}}
   else if(phase==='clear'){
-    if(eceDue&&phaseT>2){eceDue=false;eceHold=true;drag=null;if(level>=2)setTimeout(askReview,1500);eceShow('smile',L('r_win',{n:level,op:thName(level+1)}),L('e_next'),()=>{eceHold=false;});}
+    if(eceDue&&phaseT>2){eceDue=false;eceHold=true;drag=null;setTimeout(prewarmNext,350);if(level>=2)setTimeout(askReview,1500);eceShow('smile',L('r_win',{n:level,op:thName(level+1)}),L('e_next'),()=>{eceHold=false;});}
     if(phaseT>3.2&&phaseT<4.2)fade=Math.min(1,phaseT-3.2);
     if(phaseT>=4.2){level++;theme=THEMES[(level-1)%THEMES.length];buildScenery();eb=[];lasers=[];startLevel();updateHud();MUS.step=0;}}
   if(phase!=='clear'&&fade>0)fade=Math.max(0,fade-dt*1.5);
