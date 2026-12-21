@@ -1422,7 +1422,10 @@ const SND={c:null,m:null,nb:null,eng:null,muted:false,B:{},act:{},
     const s=this.c.createBufferSource();s.buffer=b;s.loop=true;const f=this.c.createBiquadFilter();f.type='lowpass';f.frequency.value=320;
     const g=this.c.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(this.sfxG);s.start();this.eng=g;this.engSrc=s;
     this.rev=this.c.createConvolver();this.revIn=this.c.createGain();this.revIn.connect(this.rev);this.rev.connect(this.sfxG);
+    this.c.onstatechange=()=>{if(this.c&&this.c.state!=='running')sndStale=true;};
     this.build();},
+  // after a phone call / app switch iOS can leave the audio context silent: throw it away and build a fresh one
+  rebuild(){const o=this.c;this.c=null;this.B={};this.act={};try{o&&(o.onstatechange=null,o.close());}catch(e){}this.init();},
   // realistic samples are synthesised in small steps after the first tap (old synth sounds play until each is ready)
   build(){const c=this.c,sr=c.sampleRate,G=SFXGEN,B=this.B,mk=a=>{for(let i=0;i<a.length;i++)if(!isFinite(a[i]))a[i]=0;const b=c.createBuffer(1,a.length,sr);b.getChannelData(0).set(a);return b;};
     const h=22050,mkh=a=>{for(let i=0;i<a.length;i++)if(!isFinite(a[i]))a[i]=0;const b=c.createBuffer(1,a.length,h);b.getChannelData(0).set(a);return b;},add=(k,b)=>(B[k]=B[k]||[]).push(b);
@@ -1500,9 +1503,11 @@ const ICON_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const ICON_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6"/></svg>';
 // iPhone: Web Audio only unlocks inside touchend/click, and is muted by the silent switch unless the session is 'playback'
 try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
-function sndUnlock(){SND.init();const c=SND.c;if(!c||c.state==='running')return;c.resume();try{const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0);}catch(e){}}
+let sndStale=false;
+function sndUnlock(){if(sndStale&&SND.c&&!document.hidden){sndStale=false;SND.rebuild();if(running&&!paused)SND.engine(true);}SND.init();const c=SND.c;if(!c||c.state==='running')return;c.resume();try{const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0);}catch(e){}}
 ['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,sndUnlock,{capture:true,passive:true}));
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused)pauseGame();if(!SND.c)return;document.hidden?SND.c.suspend():SND.c.resume();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused)pauseGame();if(!SND.c)return;if(document.hidden){sndStale=true;SND.c.suspend();}else SND.c.resume();});
+window.addEventListener('pageshow',()=>{if(SND.c)sndStale=true;});
 
 // ================= THEMES / LEVELS =================
 const THEMES=[
@@ -3368,7 +3373,7 @@ function paintHangar(){
   const b=$('hgAct'),g=$('hgGem'),gp=sh?m.gem:GEMP[m.id];b.disabled=false;b.className='btn';g.hidden=own||!gp;g.disabled=false;
   if(own){if(hgSel(m)){b.textContent=L('selected');b.disabled=true;}else{b.textContent=L('select');b.className='btn alt';}}
   else if(m.gemOnly){b.textContent=L('gemonly');b.disabled=true;g.textContent=confirmBuy==='g'?L('confirm',{x:L('ngems',{n:gp})}):L('buynow',{n:gp});}
-  else if(!sh&&!hl&&nextGoldJet()&&m!==nextGoldJet()){b.textContent=L('firstbuy',{x:nextGoldJet().name});b.disabled=true;g.textContent=confirmBuy==='g'?L('confirm',{x:L('ngems',{n:gp})}):L('buynow',{n:gp});}
+  else if(!sh&&!hl&&goldLocked(m)){b.textContent=L('firstbuy',{x:nextGoldJet().name});b.disabled=true;g.textContent=confirmBuy==='g'?L('confirm',{x:L('ngems',{n:gp})}):L('buynow',{n:gp});}
   else{
     if(coins>=m.price)b.textContent=confirmBuy==='c'?L('confirm',{x:fmt(m.price)}):L('ngold',{n:fmt(m.price)});
     else{b.textContent=L('goldshort',{n:fmt(m.price-coins)});b.disabled=true;}
@@ -3379,12 +3384,15 @@ $('hgAct').addEventListener('click',()=>{
   const m=HL()[hIdx];
   if(hgOwn(m)){if(hgTab==='siha'){sihaSel=m.id;store.set('kaanSihaSel',m.id);}else if(hgTab==='heli'){heliSel=m.id;store.set('kaanHeliSel',m.id);}else{J=m;UP=upFor(m.id);store.set('kaanSel',m.id);}SND.click();paintHangar();return;}
   if(m.gemOnly||coins<m.price)return;
-  if(hgTab==='jets'&&nextGoldJet()&&m!==nextGoldJet())return;
+  if(hgTab==='jets'&&goldLocked(m))return;
   if(confirmBuy!=='c'){confirmBuy='c';SND.click();paintHangar();return;}
   coins-=m.price;unlockJet(m);
 });
 // with gold only the next (cheapest) jet not yet owned can be bought; gems buy any jet
-const nextGoldJet=()=>JETS.filter(j=>!j.gemOnly&&!owned.includes(j.id)).sort((a,b)=>a.price-b.price)[0];
+const topOwned=()=>Math.max(0,...JETS.filter(j=>!j.gemOnly&&owned.includes(j.id)).map(j=>j.price));
+const nextGoldJet=()=>{const t=topOwned();return JETS.filter(j=>!j.gemOnly&&!owned.includes(j.id)&&j.price>t).sort((a,b)=>a.price-b.price)[0];};
+// gold may buy the next jet above the best one owned, or any cheaper jet that was skipped
+const goldLocked=m=>!m.gemOnly&&!owned.includes(m.id)&&m.price>topOwned()&&nextGoldJet()&&m!==nextGoldJet();
 function unlockJet(m){if(HELIS.includes(m)){heliOwned.push(m.id);heliSel=m.id;store.set('kaanHeliOwned',heliOwned);store.set('kaanHeliSel',m.id);}else if(SIHAS.includes(m)){sihaOwned.push(m.id);sihaSel=m.id;store.set('kaanSihaOwned',sihaOwned);store.set('kaanSihaSel',m.id);}else{owned.push(m.id);J=m;UP=upFor(m.id);store.set('kaanSel',m.id);}saveAll();
   confirmBuy=false;SND.coin();setTimeout(()=>SND.fanfare(),200);checkAch();paintHangar();}
 $('hgGem').addEventListener('click',()=>{const m=HL()[hIdx],gp=hgTab!=='jets'?m.gem:GEMP[m.id];if(hgOwn(m)||!gp)return;
