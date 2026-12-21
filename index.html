@@ -2298,7 +2298,7 @@ function damagePlayer(){
   if(player.inv>0||phase==='clear')return;
   if(J.dodge&&Math.random()<J.dodge){player.inv=.5;pops.push({x:player.x,y:player.y-55*S,txt:L('evade'),c:'#9ef0ff',life:.9});rings.push({x:player.x,y:player.y,r:16,max:60,life:.6,col:'#9ef0ff'});buzz(30);return;}
   if(player.shield>0){player.shield=0;player.inv=.8;rings.push({x:player.x,y:player.y,r:20,max:90,life:1,col:'#4fc3ff'});SND.shield();updateHud();return;}
-  player.hp--;hits++;player.inv=2;flashT=.4;player.power=Math.max(1,player.power-1);shake=.5;buzz(160);SND.hurt();breakCombo();
+  player.hp--;hits++;player.inv=2;flashT=.4;shake=.5;buzz(160);SND.hurt();breakCombo();
   explode(player.x,player.y,30);updateHud();
   if(player.hp<=0){explode(player.x,player.y,80);running=false;SND.engine(false);MUS.stop();$('bombBtn').hidden=true;$('combo').hidden=true;$('buffs').innerHTML='';setTimeout(offerContinue,1300);}
 }
