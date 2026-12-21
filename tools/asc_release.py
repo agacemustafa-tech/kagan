@@ -5,21 +5,21 @@ sys.path.insert(0, 'tools')
 from asc_listing import api, APP_ID, COPYRIGHT, L, SUPPORT, SITE
 import os, hashlib, urllib.request
 
-VER = '4.6'
+VER = '4.7'
 NEW = {
-    'tr': "• İki yeni özel savaş uçağı: EJDER ve KARABASAN (elmasla)\n• Harekâtlar arası geçiş artık takılmıyor\n"
-          "• Oyunu değerlendirebilmen için mağaza puanlama penceresi\n• Hata düzeltmeleri",
-    'en-US': "• Two new exclusive fighters: EJDER and KARABASAN (with gems)\n• Smooth transitions between operations\n"
-             "• Rate the game right from the app\n• Bug fixes",
-    'ru': "• Два новых эксклюзивных истребителя: EJDER и KARABASAN (за кристаллы)\n• Плавный переход между операциями\n"
-          "• Оценка игры прямо в приложении\n• Исправления ошибок",
-    'de-DE': "• Zwei neue exklusive Kampfjets: EJDER und KARABASAN (mit Edelsteinen)\n• Flüssige Übergänge zwischen den Einsätzen\n"
-             "• Spiel direkt in der App bewerten\n• Fehlerbehebungen",
-    'fr-FR': "• Deux nouveaux chasseurs exclusifs : EJDER et KARABASAN (avec des gemmes)\n• Transitions fluides entre les opérations\n"
-             "• Notez le jeu directement dans l'app\n• Corrections de bugs",
-    'es-ES': "• Dos nuevos cazas exclusivos: EJDER y KARABASAN (con gemas)\n• Transiciones fluidas entre operaciones\n"
-             "• Valora el juego desde la app\n• Corrección de errores",
-    'zh-Hans': "• 两款全新专属战机：EJDER 和 KARABASAN（钻石购买）\n• 行动之间切换流畅不再卡顿\n• 可在游戏内直接评分\n• 错误修复",
+    'tr': "• Sefer haritası: her bölüm hayali bir ülkede geçiyor\n• PİLOTLAR: 8 pilot kartı, rozetle aç ve terfi ettir\n"
+          "• Oyun kaldığın bölümden devam ediyor\n• Can kaybında ateş gücü artık düşmüyor\n• Telefon görüşmesinden sonra ses kaybı giderildi",
+    'en-US': "• Campaign map: every level takes place in a fictional country\n• PILOTS: 8 pilot cards, unlock and promote them with badges\n"
+             "• Continue from the level you reached\n• Losing a life no longer lowers your firepower\n• Fixed sound loss after a phone call",
+    'ru': "• Карта похода: каждый уровень проходит в вымышленной стране\n• ПИЛОТЫ: 8 карточек пилотов, открывайте и повышайте их за значки\n"
+          "• Игра продолжается с достигнутого уровня\n• Потеря жизни больше не снижает огневую мощь\n• Исправлена пропажа звука после звонка",
+    'de-DE': "• Feldzugkarte: jedes Level spielt in einem erfundenen Land\n• PILOTEN: 8 Pilotenkarten, mit Abzeichen freischalten und befördern\n"
+             "• Weiterspielen ab dem erreichten Level\n• Ein verlorenes Leben senkt die Feuerkraft nicht mehr\n• Tonausfall nach Anrufen behoben",
+    'fr-FR': "• Carte de campagne : chaque niveau se déroule dans un pays imaginaire\n• PILOTES : 8 cartes de pilotes à débloquer et promouvoir avec des insignes\n"
+             "• Reprenez au niveau atteint\n• Perdre une vie ne réduit plus la puissance de feu\n• Correction de la perte du son après un appel",
+    'es-ES': "• Mapa de campaña: cada nivel transcurre en un país ficticio\n• PILOTOS: 8 cartas de piloto, desbloquéalas y ascíendelas con insignias\n"
+             "• Continúa desde el nivel alcanzado\n• Perder una vida ya no reduce la potencia de fuego\n• Corregida la pérdida de sonido tras una llamada",
+    'zh-Hans': "• 远征地图：每一关都在一个虚构国家进行\n• 飞行员：8 张飞行员卡，用徽章解锁和晋升\n• 从到达的关卡继续游戏\n• 损失生命不再降低火力\n• 修复来电后声音消失的问题",
 }
 PREVIEW = 'tools/preview/app-preview.mp4'   # 886x1920, 30 s, real gameplay captured on an iPhone
 
