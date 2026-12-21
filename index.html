@@ -239,6 +239,7 @@ canvas{display:block}
     <h1>KAĞAN<small><span data-i18n="sub">GÖKYÜZÜ MUHAFIZI</span></small></h1>
     <div class="wallet"><div class="coins"><i class="coin"></i><span class="coinVal">0</span></div><div class="coins gem"><i class="gemI"></i><span class="gemVal">0</span></div></div>
     <button class="btn" id="play"><span data-i18n="play">KALKIŞ</span></button>
+    <p class="small" id="contLvl" style="margin:-4px 0 0;color:#ffd166"></p>
     <div class="menuGrid">
       <button class="mbtn plBtn" id="toPilots"><span class="plIco">✈</span><span data-i18n="pilots">PİLOTLAR</span><i id="plDot" hidden></i></button>
       <button class="mbtn" id="toHangar1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20V10l9-6 9 6v10"/><path d="M7 20v-6h10v6"/></svg><span data-i18n="hangar">HANGAR</span></button>
@@ -610,6 +611,8 @@ const I18N_SRC={
  pl_hint:["Nişanlar ana gemi zaferlerinden ve günlük ödüllerden düşer. Kokpitteki pilot jetine bonus verir.","Badges drop from mothership victories and daily rewards. The pilot in the cockpit boosts your jet.","击败母舰和每日奖励可获得徽章。座舱中的飞行员会强化你的战机。","Las insignias se ganan venciendo naves nodriza y con premios diarios. El piloto en cabina mejora tu caza.","Les insignes s'obtiennent en battant les vaisseaux-mères et avec les récompenses quotidiennes. Le pilote aux commandes renforce votre jet.","Abzeichen gibt es für Siege über Mutterschiffe und tägliche Belohnungen. Der Pilot im Cockpit verstärkt deinen Jet.","Знаки выпадают за победы над флагманами и ежедневные награды. Пилот в кабине усиливает самолёт."],
  t_badge:["NİŞAN +{n}","BADGE +{n}","徽章 +{n}","INSIGNIA +{n}","INSIGNE +{n}","ABZEICHEN +{n}","ЗНАК +{n}"],
  t_promo:["TERFİ!","PROMOTED!","晋升！","¡ASCENSO!","PROMOTION !","BEFÖRDERT!","ПОВЫШЕНИЕ!"],
+ firstbuy:["ÖNCE {x}","FIRST: {x}","先购买 {x}","PRIMERO: {x}","D'ABORD : {x}","ZUERST: {x}","СНАЧАЛА {x}"],
+ contlvl:["Kaldığın yer: Bölüm {n}","You'll continue from level {n}","你将从第 {n} 关继续","Continuarás desde el nivel {n}","Vous reprendrez au niveau {n}","Du machst bei Level {n} weiter","Продолжишь с уровня {n}"],
  j_albatros_d:['Pilotsuz gökyüzü avcısı. Yapay zekâsı gelen ateşi önceden sezer; onu düşürmek neredeyse imkânsızdır.','A pilotless sky hunter. Its AI senses incoming fire early; bringing it down is almost impossible.','无人驾驶的天空猎手。人工智能提前感知来袭火力，几乎无法被击落。','Un cazador del cielo sin piloto. Su IA presiente el fuego enemigo; derribarlo es casi imposible.','Un chasseur du ciel sans pilote. Son IA anticipe les tirs ; l\'abattre est presque impossible.','Ein unbemannter Himmelsjäger. Seine KI spürt Beschuss früh; ihn abzuschießen ist fast unmöglich.','Беспилотный охотник неба. Его ИИ заранее чувствует огонь; сбить его почти невозможно.'],
  j_albatros_s:['Otomatik kaçış: isabetlerin %30\'undan sıyrılır. Güçlü gizlilik, 5 can, 2. güçle başlar.','Auto-evade: slips past 30% of hits. Strong stealth, 5 lives, starts at power 2.','自动闪避：躲开 30% 的命中。强隐身、5 条命、开局 2 级火力。','Esquiva automática: evita el 30% de los impactos. Gran sigilo, 5 vidas, empieza con poder 2.','Esquive auto : évite 30 % des tirs. Forte furtivité, 5 vies, démarre en puissance 2.','Auto-Ausweichen: entgeht 30 % der Treffer. Starke Tarnung, 5 Leben, startet mit Kraftstufe 2.','Автоуклонение: избегает 30% попаданий. Сильный стелс, 5 жизней, старт со 2-м уровнем мощи.'],
  evade:['KAÇIŞ!','EVADED!','闪避！','¡ESQUIVA!','ESQUIVE !','AUSGEWICHEN!','УКЛОНЕНИЕ!'],
@@ -2190,9 +2193,10 @@ function reset(){
   player={x:W/2,y:H*.8,hp:mh,max:mh,inv:0,power:J.startP,shield:0,bank:0,bombs:1+UP.bomb+PB.bomb,rapid:0,magnet:0,flares:(J.flr||0)+PB.flr,asm:J.asm||0};flares=[];flareCd=0;ships=[];asmM=[];asmLock={tg:null,t:0,cd:0,side:1};
   pb=[];eb=[];enemies=[];powers=[];parts=[];rings=[];pops=[];golds=[];lasers=[];grounds=[];uav=null;uavM=[];escort=null;samFirst=true;
   combo.kills=0;combo.t=0;combo.mult=1;
-  t=0;score=0;fireT=0;missT=0;level=1;theme=THEMES[0];buildScenery();newRun();startLevel();updateHud();
+  t=0;score=0;fireT=0;missT=0;level=Math.max(1,store.get('kaanLvl',1));theme=THEMES[(level-1)%THEMES.length];buildScenery();newRun();startLevel();updateHud();
 }
 function startLevel(){
+  store.set('kaanLvl',level); // a new flight continues from this level
   if(player){player.flares=(J.flr||0)+PB.flr;player.asm=J.asm||0;}ships=[];asmM=[];asmLock={tg:null,t:0,cd:0,side:1};shipT=seaLevel()?(level===1?9:6):999;
   DL=calcDL();phase='intro';phaseT=0;fightLen=38+Math.min(4,level)*4;spawnT=0;hits=0;grounds=[];uavM=[];samT=level===1?13:7;
   banner={a:L('lv',{n:level}),b:(isHard()?L('hardlv')+'  •  ':'')+thName(level),life:2.8,gold:isHard()?1:0};if(isHard())setTimeout(()=>{if(running)SND.siren();},400);
@@ -3060,7 +3064,7 @@ Object.keys(SW).forEach(id=>$(id).addEventListener('click',()=>{const k=SW[id];S
 let resetArm=false;
 $('resetBtn').addEventListener('click',()=>{const b=$('resetBtn');
   if(!resetArm){resetArm=true;b.textContent=L('sure');setTimeout(()=>{resetArm=false;b.textContent=L('reset');},3000);return;}
-  ['kaanSihaOwned','kaanSihaSel','kaanBest','kaanGems','kaanCoins','kaanOwned','kaanSel','kaanUp','kaanUps','kaanStat','kaanAch','kaanDaily','kaanHelped','kaanLogin','kaanPil','kaanPilSel'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+  ['kaanSihaOwned','kaanSihaSel','kaanBest','kaanGems','kaanCoins','kaanOwned','kaanSel','kaanUp','kaanUps','kaanStat','kaanAch','kaanDaily','kaanHelped','kaanLogin','kaanPil','kaanPilSel','kaanLvl'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
   best=0;coins=0;gems=0;owned=['hurjet'].concat(TEST_UNLOCK);J=JETS[0];selId='hurjet';sihaOwned=SIHAS.filter(m=>!m.price).map(m=>m.id);sihaSel=sihaOwned[0];
   UPS={};UP=upFor(J.id);STAT={kills:0,bosses:0,bombs:0,games:0,flawless:0,maxCombo:0,maxLevel:0,kami:0,golds:0};ACH={};
   store.set('kaanDaily',null);DAILY=loadDaily();LOGIN={last:null,streak:0};PIL={ece:{b:0,s:1}};pilSel='ece';PB=pilotBonus();resetArm=false;b.textContent=L('resetdone');showBest();paintBadge();paintCoins();});
@@ -3319,6 +3323,7 @@ function paintHangar(){
   const b=$('hgAct'),g=$('hgGem'),gp=sh?m.gem:GEMP[m.id];b.disabled=false;b.className='btn';g.hidden=own||!gp;g.disabled=false;
   if(own){if(hgSel(m)){b.textContent=L('selected');b.disabled=true;}else{b.textContent=L('select');b.className='btn alt';}}
   else if(m.gemOnly){b.textContent=L('gemonly');b.disabled=true;g.textContent=confirmBuy==='g'?L('confirm',{x:L('ngems',{n:gp})}):L('buynow',{n:gp});}
+  else if(!sh&&!hl&&nextGoldJet()&&m!==nextGoldJet()){b.textContent=L('firstbuy',{x:nextGoldJet().name});b.disabled=true;g.textContent=confirmBuy==='g'?L('confirm',{x:L('ngems',{n:gp})}):L('buynow',{n:gp});}
   else{
     if(coins>=m.price)b.textContent=confirmBuy==='c'?L('confirm',{x:fmt(m.price)}):L('ngold',{n:fmt(m.price)});
     else{b.textContent=L('goldshort',{n:fmt(m.price-coins)});b.disabled=true;}
@@ -3329,9 +3334,12 @@ $('hgAct').addEventListener('click',()=>{
   const m=HL()[hIdx];
   if(hgOwn(m)){if(hgTab==='siha'){sihaSel=m.id;store.set('kaanSihaSel',m.id);}else if(hgTab==='heli'){heliSel=m.id;store.set('kaanHeliSel',m.id);}else{J=m;UP=upFor(m.id);store.set('kaanSel',m.id);}SND.click();paintHangar();return;}
   if(m.gemOnly||coins<m.price)return;
+  if(hgTab==='jets'&&nextGoldJet()&&m!==nextGoldJet())return;
   if(confirmBuy!=='c'){confirmBuy='c';SND.click();paintHangar();return;}
   coins-=m.price;unlockJet(m);
 });
+// with gold only the next (cheapest) jet not yet owned can be bought; gems buy any jet
+const nextGoldJet=()=>JETS.filter(j=>!j.gemOnly&&!owned.includes(j.id)).sort((a,b)=>a.price-b.price)[0];
 function unlockJet(m){if(HELIS.includes(m)){heliOwned.push(m.id);heliSel=m.id;store.set('kaanHeliOwned',heliOwned);store.set('kaanHeliSel',m.id);}else if(SIHAS.includes(m)){sihaOwned.push(m.id);sihaSel=m.id;store.set('kaanSihaOwned',sihaOwned);store.set('kaanSihaSel',m.id);}else{owned.push(m.id);J=m;UP=upFor(m.id);store.set('kaanSel',m.id);}saveAll();
   confirmBuy=false;SND.coin();setTimeout(()=>SND.fanfare(),200);checkAch();paintHangar();}
 $('hgGem').addEventListener('click',()=>{const m=HL()[hIdx],gp=hgTab!=='jets'?m.gem:GEMP[m.id];if(hgOwn(m)||!gp)return;
@@ -3368,7 +3376,7 @@ function drawHangar(dt){
   if(!own){c.fillStyle='rgba(10,14,20,.35)';c.fillRect(0,0,w,h);}
 }
 
-function paintStart(){$('jetName').textContent=J.name;paintCoins();paintBadge();drawStatic();}
+function paintStart(){$('jetName').textContent=J.name;{const lv=store.get('kaanLvl',1);$('contLvl').textContent=lv>1?L('contlvl',{n:lv}):'';}paintCoins();paintBadge();drawStatic();}
 function drawStatic(){const h=$('hero').getContext('2d');h.clearRect(0,0,300,300);drawJet(h,150,150,2.6,0,true,false,J);}
 function rwTxt(r){return r.g?'<i class="gemI" style="width:16px;height:16px"></i><b>'+r.g+'</b>':'<i class="coin" style="width:16px;height:16px"></i><b>'+fmt(r.c)+'</b>';}
 function showLogin(){const s=loginNext();
